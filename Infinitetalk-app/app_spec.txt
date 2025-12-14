@@ -1,0 +1,884 @@
+Github repo for the project source of the one we are building here:
+https://github.com/MeiGen-AI/InfiniteTalk
+(this link gets you the commands do download and implement many of the features you will need)
+
+<project_specification>
+  <project_name>InfiniteTalk 3080 Studio - AI Video Generation & Post-Processing Suite</project_name>
+
+  <overview>
+    Build a local "studio" web application for running the InfiniteTalk video generation pipeline
+    on an RTX 3080 (10GB VRAM). The system generates talking-head videos at 480p using Wan2.1-I2V-14B,
+    then optionally enhances them via frame interpolation (RIFE) and upscaling (Real-ESRGAN) to
+    achieve 720p/1080p quality output. The UI should be a premium, dark-themed interface with
+    glassmorphism design elements, featuring intuitive controls for I2V/V2V generation,
+    post-processing options, and a one-click full pipeline mode.
+  </overview>
+
+  <technology_stack>
+    <frontend>
+      <framework>React with Vite</framework>
+      <styling>Tailwind CSS with custom glassmorphism utilities</styling>
+      <state_management>React hooks and Context API</state_management>
+      <routing>React Router v6</routing>
+      <additional_libraries>
+        - axios for API calls
+        - react-dropzone for file uploads
+        - react-hot-toast for notifications
+        - react-player for video preview
+        - framer-motion for animations
+        - lucide-react for icons
+      </additional_libraries>
+      <port>5173 (Vite default)</port>
+    </frontend>
+
+    <backend>
+      <runtime>Python 3.10 with FastAPI</runtime>
+      <database>SQLite for job history and settings</database>
+      <subprocess_integration>
+        - InfiniteTalk generate_infinitetalk.py
+        - rife-ncnn-vulkan for frame interpolation
+        - realesrgan-ncnn-vulkan for upscaling
+        - ffmpeg/ffprobe for video processing
+      </subprocess_integration>
+      <async_support>asyncio with subprocess handling</async_support>
+    </backend>
+
+    <communication>
+      <api>RESTful endpoints with FastAPI</api>
+      <realtime>Server-Sent Events (SSE) for job progress</realtime>
+      <file_handling>Multipart form uploads, static file serving for outputs</file_handling>
+    </communication>
+  </technology_stack>
+
+  <prerequisites>
+    <environment_setup>
+      - Python 3.10 (conda multitalk environment)
+      - PyTorch 2.4.1 with CUDA 12.1
+      - xformers 0.0.28
+      - Flash-attention 2.7.4.post1
+      - Node.js 18+ for frontend development
+      - FFmpeg and FFprobe installed and in PATH
+      - Vulkan runtime installed (for RIFE and RealESRGAN)
+      - NVIDIA GPU drivers with CUDA support
+      - InfiniteTalk repository cloned to vendor/InfiniteTalk
+      - Model weights:
+        - Wan-AI/Wan2.1-I2V-14B-480P (base model)
+        - TencentGameMate/chinese-wav2vec2-base (audio encoder)
+        - MeiGen-AI/InfiniteTalk (single and multi weights)
+        - Optional: FusionX LoRA for 8-step generation
+      - RIFE binary in tools/rife/ (rife-ncnn-vulkan)
+      - RealESRGAN binary in tools/realesrgan/ (realesrgan-ncnn-vulkan)
+    </environment_setup>
+    <conda_setup>
+      conda create -n multitalk python=3.10
+      conda activate multitalk
+      pip install torch==2.4.1 torchvision==0.19.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cu121
+      pip install -U xformers==0.0.28 --index-url https://download.pytorch.org/whl/cu121
+      pip install misaki[en] ninja psutil packaging wheel flash_attn==2.7.4.post1
+      pip install -r requirements.txt
+      conda install -c conda-forge librosa ffmpeg
+    </conda_setup>
+    <model_downloads>
+      huggingface-cli download Wan-AI/Wan2.1-I2V-14B-480P --local-dir ./weights/Wan2.1-I2V-14B-480P
+      huggingface-cli download TencentGameMate/chinese-wav2vec2-base --local-dir ./weights/chinese-wav2vec2-base
+      huggingface-cli download MeiGen-AI/InfiniteTalk --local-dir ./weights/InfiniteTalk
+    </model_downloads>
+  </prerequisites>
+
+  <core_features>
+    <generation_i2v_v2v>
+      - Image-to-Video (I2V) generation from static image + audio
+      - Video-to-Video (V2V) generation from source video + audio
+      - Automatic input JSON generation (prompt, cond_video, cond_audio format)
+      - Prompt field for scene description
+      - Configurable generation parameters:
+        - sample_steps (4-40, default 40, or 8 with LoRA)
+        - motion_frame (1-20, default 9)
+        - sample_text_guide_scale (5.0 default, 1.0 with LoRA)
+        - sample_audio_guide_scale (4.0 default, 2.0 with LoRA, range 3-5 for lip sync)
+        - max_frame_num (max output frames, default 1000 ~40sec)
+        - seed (optional)
+      - Low VRAM mode enabled by default (--num_persistent_param_in_dit 0)
+      - Mode selection: streaming (long videos) vs clip (short clips)
+      - LoRA acceleration support (8-step generation with FusionX LoRA)
+      - TeaCache acceleration option (--use_teacache flag)
+      - FP8 quantization option for additional memory reduction
+      - Multi-person mode (multiple audio tracks with person1, person2, etc.)
+      - Real-time generation progress via SSE
+      - Automatic 480p output (safe for 10GB VRAM)
+      - Warning against 720p direct generation (unstable on 3080)
+    </generation_i2v_v2v>
+
+    <post_processing>
+      - Frame interpolation with RIFE (2x FPS: 24->48, 30->60)
+      - Upscaling with Real-ESRGAN (2x or 4x scale)
+      - Target resolution selection: keep 480p, upscale to 720p, upscale to 1080p
+      - Configurable tile-size for upscaling (128 default, 64 fallback for OOM)
+      - Model selection for Real-ESRGAN (realesrgan-x4plus default)
+      - Audio preservation through all processing stages
+      - Automatic FPS detection via ffprobe
+      - High-quality encoding with libx264 (CRF 18-20)
+    </post_processing>
+
+    <pipeline_one_click>
+      - Full pipeline from input to final output in one click
+      - Combined settings: generation + interpolation + upscale
+      - Automatic intermediate file management
+      - Progress tracking for each pipeline stage
+      - Final output with metadata (resolution, FPS) in filename
+      - Links to all intermediate outputs
+    </pipeline_one_click>
+
+    <history_outputs>
+      - List of all generated outputs with thumbnails
+      - Filterable by date, type, resolution
+      - Video preview player
+      - Use output as input for post-processing
+      - Output file details (resolution, FPS, size, duration)
+      - Delete outputs with confirmation
+      - Open output in file explorer
+      - Clean cache button for work/ directory
+    </history_outputs>
+
+    <job_management>
+      - Job queue with status tracking
+      - Cancel running jobs
+      - Retry failed jobs
+      - Job logs viewer
+      - Job history persistence in SQLite
+    </job_management>
+
+    <error_handling>
+      - FFmpeg missing detection
+      - RIFE/RealESRGAN binary missing detection
+      - Vulkan availability check
+      - Weights missing detection
+      - OOM detection with tile-size reduction suggestion
+      - Detailed error messages with suggested fixes
+    </error_handling>
+
+    <configuration>
+      - YAML-based configuration (config.yaml)
+      - Configurable paths: weights, tools, outputs, work
+      - Default generation parameters
+      - Default post-processing settings
+      - UI remembers last used settings
+    </configuration>
+  </core_features>
+
+  <database_schema>
+    <tables>
+      <jobs>
+        - id (INTEGER PRIMARY KEY)
+        - job_type (TEXT: generate, interpolate, upscale, pipeline)
+        - status (TEXT: pending, running, completed, failed, cancelled)
+        - input_path (TEXT)
+        - audio_path (TEXT)
+        - output_path (TEXT)
+        - parameters (JSON: all job-specific settings)
+        - progress (INTEGER: 0-100)
+        - error_message (TEXT)
+        - log_path (TEXT)
+        - created_at (TIMESTAMP)
+        - started_at (TIMESTAMP)
+        - completed_at (TIMESTAMP)
+      </jobs>
+
+      <outputs>
+        - id (INTEGER PRIMARY KEY)
+        - job_id (FK to jobs)
+        - file_path (TEXT)
+        - file_type (TEXT: video, intermediate)
+        - resolution (TEXT: 480p, 720p, 1080p)
+        - fps (REAL)
+        - duration (REAL)
+        - file_size (INTEGER)
+        - thumbnail_path (TEXT)
+        - created_at (TIMESTAMP)
+      </outputs>
+
+      <settings>
+        - id (INTEGER PRIMARY KEY)
+        - key (TEXT UNIQUE)
+        - value (JSON)
+        - updated_at (TIMESTAMP)
+      </settings>
+    </tables>
+  </database_schema>
+
+  <api_endpoints_summary>
+    <health>
+      - GET /api/health (system status check)
+      - GET /api/deps/check (dependency validation)
+    </health>
+
+    <generation>
+      - POST /api/generate (start I2V or V2V generation)
+      - GET /api/generate/:job_id/status (get job status)
+      - GET /api/generate/:job_id/stream (SSE progress stream)
+      - POST /api/generate/:job_id/cancel (cancel job)
+    </generation>
+
+    <postprocess>
+      - POST /api/postprocess/interpolate (start interpolation)
+      - POST /api/postprocess/upscale (start upscaling)
+      - GET /api/postprocess/:job_id/status
+      - GET /api/postprocess/:job_id/stream
+    </postprocess>
+
+    <pipeline>
+      - POST /api/pipeline/run (full pipeline execution)
+      - GET /api/pipeline/:job_id/status
+      - GET /api/pipeline/:job_id/stream
+      - POST /api/pipeline/:job_id/cancel
+    </pipeline>
+
+    <outputs>
+      - GET /api/outputs (list all outputs)
+      - GET /api/outputs/:id (get output details)
+      - DELETE /api/outputs/:id (delete output)
+      - GET /api/outputs/:id/thumbnail (get thumbnail)
+      - POST /api/outputs/:id/use-as-input (prepare for post-process)
+    </outputs>
+
+    <jobs>
+      - GET /api/jobs (list all jobs)
+      - GET /api/jobs/:id (get job details)
+      - GET /api/jobs/:id/logs (get job logs)
+      - POST /api/jobs/:id/retry (retry failed job)
+      - DELETE /api/jobs/:id (delete job record)
+    </jobs>
+
+    <files>
+      - POST /api/upload (upload image/video/audio)
+      - GET /api/files/:filename (serve uploaded files)
+      - GET /api/outputs/serve/:filename (serve output videos)
+    </files>
+
+    <config>
+      - GET /api/config (get current configuration)
+      - PUT /api/config (update configuration)
+      - POST /api/cache/clean (clean work directory)
+    </config>
+  </api_endpoints_summary>
+
+  <ui_layout>
+    <main_structure>
+      - Single page application with tab-based navigation
+      - Fixed header with logo and status indicators
+      - Tab bar for main sections: Generate, Post-process, Pipeline, History
+      - Main content area with glassmorphism card containers
+      - Fixed footer with quick actions and system status
+      - Responsive: mobile-first with adaptive layouts
+    </main_structure>
+
+    <header>
+      - App logo and title "InfiniteTalk Studio"
+      - GPU status indicator (memory usage if possible)
+      - Active job indicator with spinner
+      - Quick settings access
+      - Dark theme by default
+    </header>
+
+    <tab_generate>
+      - Input section with glassmorphism card:
+        - Drag-drop zone for image/video (cond_video)
+        - Audio file upload (cond_audio for person1)
+        - Optional: Additional audio for multi-person (person2, person3)
+        - Input type toggle (I2V / V2V)
+        - Prompt input field (scene description)
+      - Parameters section (collapsible "Advanced"):
+        - Mode selector (streaming / clip)
+        - Sample steps slider (4-50, default 40)
+        - Motion frame slider (1-20, default 9)
+        - Text guide scale slider (1.0-10.0, default 5.0)
+        - Audio guide scale slider (1.0-10.0, default 4.0)
+        - Max frames input (default 1000)
+        - Low VRAM checkbox (default ON)
+        - Seed input (optional)
+      - LoRA section (collapsible):
+        - Enable LoRA checkbox
+        - LoRA model path (if enabled)
+        - LoRA scale slider (0.5-1.5, default 1.0)
+        - Note: Auto-adjusts steps to 8, guide scales to 1.0/2.0
+      - Acceleration options:
+        - TeaCache checkbox (optional)
+        - FP8 Quantization checkbox (optional)
+      - Resolution warning badge (480p recommended, 720p not safe)
+      - Generate button with loading state
+      - Output section:
+        - Video player preview
+        - Output path display
+        - Open folder button
+        - Expandable log viewer
+    </tab_generate>
+
+    <tab_postprocess>
+      - Input selector:
+        - Select from recent outputs dropdown
+        - Or upload custom video
+        - Show video preview
+        - Display detected FPS and resolution
+      - Interpolation options:
+        - Enable checkbox
+        - FPS mode: keep / 2x
+        - Show target FPS preview
+      - Upscale options:
+        - Enable checkbox
+        - Target resolution: 720p / 1080p
+        - Tile size: 128 / 64
+        - Model: realesrgan-x4plus
+      - Process button
+      - Progress indicator for each stage
+      - Output preview and logs
+    </tab_postprocess>
+
+    <tab_pipeline>
+      - Input section (same as Generate tab)
+      - Final output settings:
+        - Target FPS: keep / 2x
+        - Target resolution: 480p / 720p / 1080p
+      - Generation parameters (collapsible, same as Generate tab)
+      - "Run Full Pipeline" button (prominent)
+      - Pipeline progress:
+        - Stage indicator (Generate -> Interpolate -> Upscale -> Encode)
+        - Progress bar for current stage
+        - Estimated time remaining (qualitative)
+      - Output section:
+        - Final video player
+        - Links to intermediate files
+        - Complete logs
+    </tab_pipeline>
+
+    <tab_history>
+      - Filter bar:
+        - Search by filename
+        - Filter by type (generate, interpolate, upscale, pipeline)
+        - Filter by resolution
+        - Sort by date
+      - Grid/List view toggle
+      - Output cards with:
+        - Thumbnail
+        - Filename, resolution, FPS, duration
+        - Created date
+        - Action buttons: preview, use as input, delete, open folder
+      - Video preview modal
+      - Pagination for large histories
+      - Clean cache button with confirmation
+    </tab_history>
+
+    <modals_overlays>
+      - Video preview modal with full controls
+      - Settings modal (paths, defaults, advanced options)
+      - Confirmation dialogs for destructive actions
+      - Error details modal with logs
+      - Dependency check modal (on first run)
+    </modals_overlays>
+  </ui_layout>
+
+  <design_system>
+    <color_palette>
+      - Background Primary: #0a0a0f (deep dark)
+      - Background Secondary: #12121a (card backgrounds)
+      - Surface Glass: rgba(255, 255, 255, 0.05) with backdrop-blur
+      - Border Glass: rgba(255, 255, 255, 0.1)
+      - Text Primary: #f0f0f5 (off-white)
+      - Text Secondary: #8888a0 (muted gray-purple)
+      - Accent Primary: #6366f1 (indigo)
+      - Accent Secondary: #8b5cf6 (violet)
+      - Accent Gradient: linear-gradient(135deg, #6366f1, #8b5cf6)
+      - Success: #22c55e (green)
+      - Warning: #eab308 (amber)
+      - Error: #ef4444 (red)
+      - Progress: #06b6d4 (cyan)
+    </color_palette>
+
+    <glassmorphism>
+      - Base effect: bg-white/5 backdrop-blur-xl
+      - Border: border border-white/10
+      - Shadow: shadow-2xl shadow-black/20
+      - Hover state: bg-white/10 transition-all
+      - Active state: ring-2 ring-indigo-500/50
+      - Card padding: p-6
+      - Border radius: rounded-2xl
+    </glassmorphism>
+
+    <typography>
+      - Font family: Inter, system-ui, sans-serif
+      - Headings: font-semibold, tracking-tight
+      - Body: font-normal, text-gray-300
+      - Monospace: JetBrains Mono, Consolas (for logs, paths)
+      - H1: text-3xl font-bold
+      - H2: text-xl font-semibold
+      - H3: text-lg font-medium
+      - Body: text-sm/text-base
+      - Caption: text-xs text-gray-500
+    </typography>
+
+    <components>
+      <buttons>
+        - Primary: bg-gradient-to-r from-indigo-500 to-violet-500, text-white, rounded-xl
+        - Primary hover: from-indigo-600 to-violet-600, scale-[1.02]
+        - Secondary: bg-white/10 border border-white/20, hover:bg-white/20
+        - Danger: bg-red-500/20 text-red-400, hover:bg-red-500/30
+        - Disabled: opacity-50 cursor-not-allowed
+        - Icon button: p-2 rounded-lg bg-white/5 hover:bg-white/10
+      </buttons>
+
+      <inputs>
+        - Base: bg-white/5 border border-white/10 rounded-xl
+        - Focus: ring-2 ring-indigo-500/50 border-indigo-500/50
+        - Placeholder: text-gray-500
+        - Text: text-gray-100
+        - Padding: px-4 py-3
+        - Dropzone: border-2 border-dashed border-white/20, hover:border-indigo-500/50
+      </inputs>
+
+      <cards>
+        - Glass card: bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl
+        - Elevated card: shadow-2xl shadow-black/30
+        - Hover: bg-white/[0.07] transition-all duration-300
+        - Active job card: ring-2 ring-indigo-500/30
+        - Padding: p-6 or p-8
+      </cards>
+
+      <tabs>
+        - Container: bg-white/5 rounded-xl p-1
+        - Tab: px-6 py-2 rounded-lg transition-all
+        - Active: bg-white/10 text-white
+        - Inactive: text-gray-400 hover:text-gray-200
+      </tabs>
+
+      <progress>
+        - Track: bg-white/10 rounded-full h-2
+        - Bar: bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full
+        - Animated: animate-pulse for indeterminate
+        - Stage indicators: flex gap with step circles
+      </progress>
+
+      <badges>
+        - Success: bg-green-500/20 text-green-400 rounded-full px-3 py-1
+        - Warning: bg-amber-500/20 text-amber-400
+        - Error: bg-red-500/20 text-red-400
+        - Info: bg-indigo-500/20 text-indigo-400
+        - Resolution badge: bg-white/10 text-white
+      </badges>
+    </components>
+
+    <animations>
+      - Page transitions: fade in (duration-300)
+      - Card hover: scale-[1.01] transition-transform
+      - Button press: scale-95 active state
+      - Progress bar: smooth width transition
+      - Loading spinner: animate-spin with gradient
+      - Tab switch: slide and fade
+      - Modal: fade in with scale from 95%
+      - Toast notifications: slide in from top-right
+      - Skeleton loading: animate-pulse bg-white/10
+    </animations>
+
+    <spacing>
+      - Page padding: p-8 (desktop), p-4 (mobile)
+      - Card gap: gap-6
+      - Section gap: gap-8
+      - Input gap: gap-4
+      - Button gap: gap-3
+      - Compact spacing: gap-2
+    </spacing>
+  </design_system>
+
+  <key_interactions>
+    <generate_flow>
+      1. User selects Generate tab
+      2. Drag-drop image/video into upload zone
+      3. Upload audio file
+      4. Optionally add additional audio for multi-person
+      5. Enter scene prompt description
+      6. Adjust parameters if needed (defaults are safe)
+      7. Click "Generate 480p" button
+      8. Button shows loading spinner
+      9. Progress updates via SSE (percentage, current step)
+      10. On completion, video player shows result
+      11. Success toast notification
+      12. Output appears in History tab
+    </generate_flow>
+
+    <postprocess_flow>
+      1. User selects Post-process tab
+      2. Choose video from dropdown or upload
+      3. Video preview shows with detected FPS/resolution
+      4. Toggle interpolation ON and select 2x
+      5. Toggle upscale ON and select 720p
+      6. Click "Run Post-process"
+      7. Progress shows current stage (interpolating, upscaling, encoding)
+      8. Final video preview on completion
+      9. Output appears in History
+    </postprocess_flow>
+
+    <pipeline_flow>
+      1. User selects Pipeline tab
+      2. Upload image + audio (same as Generate)
+      3. Set final target: 2x FPS + 720p resolution
+      4. Click "Run Full Pipeline"
+      5. Stage indicator shows: Generate -> Interpolate -> Upscale
+      6. Each stage shows progress
+      7. Final video preview on completion
+      8. All intermediate files accessible via links
+    </pipeline_flow>
+
+    <history_flow>
+      1. User selects History tab
+      2. Grid of output thumbnails loads
+      3. Click output to preview in modal
+      4. Click "Use as Input" to load in Post-process tab
+      5. Click delete with confirmation dialog
+      6. Filter/search to find specific outputs
+      7. Clean cache button clears work/ directory
+    </history_flow>
+
+    <error_handling_flow>
+      1. Job fails during processing
+      2. Error toast appears with summary
+      3. Job card shows error state (red border)
+      4. Click "View Details" for full error log
+      5. Suggested fixes shown (e.g., "Try reducing tile-size")
+      6. "Retry" button available on failed jobs
+    </error_handling_flow>
+  </key_interactions>
+
+  <input_json_format>
+    <single_person>
+      {
+        "prompt": "A person talking",
+        "cond_video": "path/to/image.png or video.mp4",
+        "cond_audio": {
+          "person1": "path/to/audio.wav"
+        }
+      }
+    </single_person>
+
+    <multi_person>
+      {
+        "prompt": "Two people talking",
+        "cond_video": "path/to/image.png",
+        "cond_audio": {
+          "person1": "path/to/audio1.wav",
+          "person2": "path/to/audio2.wav"
+        }
+      }
+    </multi_person>
+  </input_json_format>
+
+  <command_line_parameters>
+    <required>
+      - --ckpt_dir: Path to Wan2.1-I2V-14B-480P weights
+      - --wav2vec_dir: Path to chinese-wav2vec2-base weights
+      - --infinitetalk_dir: Path to InfiniteTalk weights (.safetensors)
+      - --input_json: Path to input configuration JSON file
+    </required>
+
+    <optional>
+      - --size: infinitetalk-480 (default) or infinitetalk-720
+      - --mode: streaming (default, long videos) or clip (short videos)
+      - --sample_steps: Inference steps (default 40, or 8 with LoRA)
+      - --motion_frame: Motion conditioning frames (default 9)
+      - --sample_text_guide_scale: Text CFG (default 5.0, 1.0 with LoRA)
+      - --sample_audio_guide_scale: Audio CFG (default 4.0, 2.0 with LoRA)
+      - --max_frame_num: Maximum output frames (default 1000)
+      - --num_persistent_param_in_dit: Memory optimization (0 for low VRAM)
+      - --use_teacache: Enable TeaCache acceleration
+      - --teacache_thresh: TeaCache coefficient
+      - --lora_dir: Path to LoRA weights (optional)
+      - --lora_scale: LoRA strength (default 1.0)
+      - --quant: Quantization type (fp8)
+      - --quant_dir: Path to quantized model weights
+    </optional>
+  </command_line_parameters>
+
+  <implementation_steps>
+    <step number="1">
+      <title>Project Setup and Configuration</title>
+      <tasks>
+        - Create project directory structure (infinitetalk_3080_studio/)
+        - Initialize React+Vite frontend in frontend/
+        - Configure Tailwind CSS with custom glassmorphism theme
+        - Create FastAPI backend structure in backend/
+        - Set up config.yaml with paths and defaults
+        - Create requirements.txt (backend) and package.json (frontend)
+        - Write README.md with setup instructions
+      </tasks>
+    </step>
+
+    <step number="2">
+      <title>Backend Core Services</title>
+      <tasks>
+        - Implement src/ffmpeg_utils.py (fps detection, audio extraction, frame extraction, encoding)
+        - Implement src/json_builder.py (create input JSON with prompt, cond_video, cond_audio)
+        - Implement src/generator.py (InfiniteTalk subprocess wrapper with all parameters)
+        - Implement src/postprocess.py (RIFE and RealESRGAN subprocess wrappers)
+        - Create src/paths.py for path management
+        - Create src/logging_utils.py for consistent logging
+        - Set up SQLite database with jobs, outputs, settings tables
+      </tasks>
+    </step>
+
+    <step number="3">
+      <title>Backend API Endpoints</title>
+      <tasks>
+        - Create FastAPI app with CORS (main.py)
+        - Implement file upload endpoints (/api/upload)
+        - Implement generation endpoints with SSE progress
+        - Implement post-processing endpoints
+        - Implement pipeline endpoint
+        - Implement outputs listing and management
+        - Implement jobs listing and management
+        - Add health check and dependency validation
+      </tasks>
+    </step>
+
+    <step number="4">
+      <title>Frontend Foundation</title>
+      <tasks>
+        - Set up React Router with tab navigation
+        - Create glassmorphism base components (Card, Button, Input, Slider)
+        - Create layout components (Header, TabBar, Footer)
+        - Configure Tailwind with custom colors, backdrop-blur utilities
+        - Set up API client with axios
+        - Create SSE hook for progress streaming
+        - Set up global state with Context (settings, currentJob)
+      </tasks>
+    </step>
+
+    <step number="5">
+      <title>Generate Tab UI</title>
+      <tasks>
+        - Create file upload dropzone component (image/video + audio)
+        - Build multi-person audio inputs
+        - Add prompt input field
+        - Build parameter controls (sliders, toggles, checkboxes)
+        - Create LoRA configuration section
+        - Add acceleration options (TeaCache, FP8)
+        - Implement video preview player
+        - Create log viewer component
+        - Connect to generation API
+        - Implement real-time progress updates
+        - Add success/error notifications
+      </tasks>
+    </step>
+
+    <step number="6">
+      <title>Post-process Tab UI</title>
+      <tasks>
+        - Create video selector dropdown (from outputs)
+        - Display detected video info (fps, resolution, duration)
+        - Build interpolation options UI (2x toggle)
+        - Build upscale options UI (720p/1080p, tile-size)
+        - Connect to post-process API
+        - Show multi-stage progress
+        - Output preview and logs
+      </tasks>
+    </step>
+
+    <step number="7">
+      <title>Pipeline Tab UI</title>
+      <tasks>
+        - Combine generation and post-process inputs
+        - Create final output settings (FPS, resolution)
+        - Create stage progress indicator with step circles
+        - Connect to pipeline API
+        - Show intermediate file links
+        - Final output preview
+        - Complete logs viewer
+      </tasks>
+    </step>
+
+    <step number="8">
+      <title>History Tab UI</title>
+      <tasks>
+        - Create output grid/list view with thumbnails
+        - Build thumbnail generation via ffmpeg
+        - Create video preview modal
+        - Implement filters and search
+        - Add "use as input" functionality
+        - Implement delete with confirmation
+        - Add clean cache feature
+      </tasks>
+    </step>
+
+    <step number="9">
+      <title>Setup Scripts and Documentation</title>
+      <tasks>
+        - Create scripts/check_deps.py (validate ffmpeg, vulkan, binaries, weights)
+        - Create scripts/download_weights.py (huggingface-cli commands)
+        - Write scripts/setup_env.md step-by-step guide
+        - Update README.md with complete instructions
+        - Add troubleshooting section (OOM, missing deps, common errors)
+        - Create example usage guide
+      </tasks>
+    </step>
+
+    <step number="10">
+      <title>Polish and Testing</title>
+      <tasks>
+        - Add loading skeletons for async content
+        - Implement responsive design (mobile, tablet, desktop)
+        - Add keyboard shortcuts
+        - Test full pipeline on RTX 3080 (480p -> 720p with 2x FPS)
+        - Test error handling scenarios (missing deps, OOM, invalid input)
+        - Optimize performance (caching, lazy loading)
+        - Final UI polish and animations
+      </tasks>
+    </step>
+  </implementation_steps>
+
+  <success_criteria>
+    <functionality>
+      - 480p video generation works stably on RTX 3080 (10GB VRAM)
+      - LoRA acceleration produces correct 8-step outputs
+      - Multi-person mode generates synchronized lip movements
+      - Frame interpolation doubles FPS correctly (24->48, 30->60)
+      - Upscaling produces clean 720p/1080p output
+      - Audio preserved through all processing stages
+      - Full pipeline completes without errors
+      - Job progress accurately reported via SSE
+      - All outputs properly saved and accessible
+    </functionality>
+
+    <user_experience>
+      - UI launches with `python main.py` and `npm run dev`
+      - Upload image + audio and generate video intuitively
+      - Post-processing options are clear and easy to use
+      - Progress feedback is accurate and informative
+      - Errors are explained with suggested fixes
+      - History is easy to browse and manage
+      - No crashes or hangs during normal use
+    </user_experience>
+
+    <technical_quality>
+      - Clean separation of concerns (generator, postprocess, UI)
+      - Proper subprocess handling with logging
+      - Path handling works with spaces (shlex quoting)
+      - Temp directories isolated per job (work/job_id/)
+      - Graceful error handling throughout
+      - Configuration externalized to config.yaml
+      - No hardcoded paths
+    </technical_quality>
+
+    <design_polish>
+      - Consistent glassmorphism styling throughout
+      - Dark theme is comfortable and premium
+      - Animations are smooth (60fps)
+      - Responsive on different screen sizes
+      - Consistent spacing and typography
+      - Professional, polished appearance
+    </design_polish>
+  </success_criteria>
+
+  <directory_structure>
+    infinitetalk_3080_studio/
+      README.md
+      config.yaml
+      requirements.txt
+      main.py (FastAPI entry point)
+
+      frontend/
+        package.json
+        vite.config.js
+        tailwind.config.js
+        index.html
+        src/
+          main.jsx
+          App.jsx
+          index.css
+          components/
+            ui/
+              Card.jsx
+              Button.jsx
+              Input.jsx
+              Slider.jsx
+              Checkbox.jsx
+              Tabs.jsx
+              Progress.jsx
+              Badge.jsx
+              Modal.jsx
+            layout/
+              Header.jsx
+              TabBar.jsx
+              Footer.jsx
+            generate/
+              GenerateTab.jsx
+              FileDropzone.jsx
+              ParameterControls.jsx
+              LoRAConfig.jsx
+            postprocess/
+              PostProcessTab.jsx
+              VideoSelector.jsx
+              InterpolationOptions.jsx
+              UpscaleOptions.jsx
+            pipeline/
+              PipelineTab.jsx
+              StageProgress.jsx
+            history/
+              HistoryTab.jsx
+              OutputCard.jsx
+              PreviewModal.jsx
+          hooks/
+            useSSE.js
+            useApi.js
+          context/
+            AppContext.jsx
+          api/
+            client.js
+
+      backend/
+        src/
+          __init__.py
+          generator.py
+          postprocess.py
+          ffmpeg_utils.py
+          json_builder.py
+          paths.py
+          logging_utils.py
+          database.py
+        routers/
+          generate.py
+          postprocess.py
+          pipeline.py
+          outputs.py
+          jobs.py
+          files.py
+          config.py
+
+      vendor/
+        InfiniteTalk/ (cloned repo)
+
+      tools/
+        rife/
+          rife-ncnn-vulkan.exe
+        realesrgan/
+          realesrgan-ncnn-vulkan.exe
+
+      weights/ (not committed)
+        Wan2.1-I2V-14B-480P/
+        chinese-wav2vec2-base/
+        InfiniteTalk/
+          single/
+          multi/
+
+      inputs/ (optional)
+      outputs/
+      work/
+        <job_id>/
+          input.json
+          frames_in/
+          frames_interp/
+          frames_up/
+          audio.m4a
+          logs.txt
+
+      scripts/
+        setup_env.md
+        download_weights.py
+        check_deps.py
+  </directory_structure>
+</project_specification>

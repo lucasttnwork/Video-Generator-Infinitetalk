@@ -1,0 +1,2318 @@
+[
+  {
+    "category": "functional",
+    "description": "Application launches successfully with both frontend and backend",
+    "steps": [
+      "Step 1: Start the FastAPI backend with 'python main.py'",
+      "Step 2: Verify backend is running on the configured port",
+      "Step 3: Start the frontend with 'npm run dev'",
+      "Step 4: Verify frontend is accessible at http://localhost:5173",
+      "Step 5: Verify the main page loads without errors",
+      "Step 6: Check browser console for any JavaScript errors",
+      "Step 7: Verify API health endpoint responds successfully"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Health check endpoint returns system status",
+    "steps": [
+      "Step 1: Send GET request to /api/health",
+      "Step 2: Verify response status code is 200",
+      "Step 3: Verify response contains system status information",
+      "Step 4: Verify GPU information is included if available"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Dependency check endpoint validates all required tools",
+    "steps": [
+      "Step 1: Send GET request to /api/deps/check",
+      "Step 2: Verify response includes FFmpeg availability status",
+      "Step 3: Verify response includes FFprobe availability status",
+      "Step 4: Verify response includes RIFE binary availability status",
+      "Step 5: Verify response includes RealESRGAN binary availability status",
+      "Step 6: Verify response includes Vulkan runtime status",
+      "Step 7: Verify response includes model weights availability",
+      "Step 8: Verify response includes Wan2.1-I2V-14B-480P weights status",
+      "Step 9: Verify response includes chinese-wav2vec2-base weights status",
+      "Step 10: Verify response includes InfiniteTalk weights status"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Image file upload works correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate the image/video dropzone",
+      "Step 3: Upload a PNG image file",
+      "Step 4: Verify upload progress indicator appears",
+      "Step 5: Verify upload completes successfully",
+      "Step 6: Verify image preview is displayed in the dropzone",
+      "Step 7: Verify file is stored in the uploads directory"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Video file upload works correctly for V2V mode",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Toggle input type to V2V",
+      "Step 3: Upload an MP4 video file",
+      "Step 4: Verify upload progress indicator appears",
+      "Step 5: Verify upload completes successfully",
+      "Step 6: Verify video preview is displayed",
+      "Step 7: Verify file is stored in the uploads directory"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Audio file upload works correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate the audio upload section",
+      "Step 3: Upload a WAV audio file",
+      "Step 4: Verify upload progress indicator appears",
+      "Step 5: Verify upload completes successfully",
+      "Step 6: Verify audio file name is displayed",
+      "Step 7: Verify file is stored in the uploads directory"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Drag and drop file upload works for images",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Drag a PNG image file over the dropzone",
+      "Step 3: Verify dropzone highlights with visual feedback",
+      "Step 4: Drop the file onto the dropzone",
+      "Step 5: Verify file is uploaded successfully",
+      "Step 6: Verify image preview appears"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Multi-person audio upload supports multiple audio tracks",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Upload primary image/video",
+      "Step 3: Upload first audio file (person1)",
+      "Step 4: Click 'Add Audio Track' for person2",
+      "Step 5: Upload second audio file (person2)",
+      "Step 6: Verify both audio files are listed",
+      "Step 7: Click 'Add Audio Track' for person3",
+      "Step 8: Upload third audio file (person3)",
+      "Step 9: Verify all three audio files are listed",
+      "Step 10: Verify remove button works for each audio track"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Prompt input field accepts text input",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate the prompt input field",
+      "Step 3: Enter a scene description text",
+      "Step 4: Verify text is displayed in the field",
+      "Step 5: Verify placeholder text disappears when typing"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Input type toggle switches between I2V and V2V modes",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Verify I2V mode is selected by default",
+      "Step 3: Click V2V mode toggle",
+      "Step 4: Verify V2V mode is now active",
+      "Step 5: Verify dropzone label changes to accept video",
+      "Step 6: Click I2V mode toggle",
+      "Step 7: Verify I2V mode is now active again"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Sample steps slider adjusts value correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate sample steps slider",
+      "Step 4: Verify default value is 40",
+      "Step 5: Drag slider to minimum value (4)",
+      "Step 6: Verify displayed value updates to 4",
+      "Step 7: Drag slider to maximum value (50)",
+      "Step 8: Verify displayed value updates to 50"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Motion frame slider adjusts value correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate motion frame slider",
+      "Step 4: Verify default value is 9",
+      "Step 5: Drag slider to minimum value (1)",
+      "Step 6: Verify displayed value updates to 1",
+      "Step 7: Drag slider to maximum value (20)",
+      "Step 8: Verify displayed value updates to 20"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Text guide scale slider adjusts value correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate text guide scale slider",
+      "Step 4: Verify default value is 5.0",
+      "Step 5: Drag slider to minimum value (1.0)",
+      "Step 6: Verify displayed value updates",
+      "Step 7: Drag slider to maximum value (10.0)",
+      "Step 8: Verify displayed value updates"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Audio guide scale slider adjusts value correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate audio guide scale slider",
+      "Step 4: Verify default value is 4.0",
+      "Step 5: Drag slider to minimum value (1.0)",
+      "Step 6: Verify displayed value updates",
+      "Step 7: Drag slider to maximum value (10.0)",
+      "Step 8: Verify displayed value updates"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Max frames input accepts valid values",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate max frames input",
+      "Step 4: Verify default value is 1000",
+      "Step 5: Clear the input and enter 500",
+      "Step 6: Verify value is accepted and displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Low VRAM mode checkbox is enabled by default",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate Low VRAM checkbox",
+      "Step 4: Verify checkbox is checked by default",
+      "Step 5: Click to uncheck",
+      "Step 6: Verify checkbox is now unchecked",
+      "Step 7: Click to check again",
+      "Step 8: Verify checkbox is checked"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Seed input accepts optional numeric value",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate seed input field",
+      "Step 4: Verify field is empty by default",
+      "Step 5: Enter a numeric seed value (12345)",
+      "Step 6: Verify value is accepted"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Mode selector toggles between streaming and clip modes",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand Advanced parameters section",
+      "Step 3: Locate mode selector",
+      "Step 4: Verify streaming is selected by default",
+      "Step 5: Click clip mode",
+      "Step 6: Verify clip mode is now selected",
+      "Step 7: Click streaming mode",
+      "Step 8: Verify streaming mode is now selected"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "LoRA configuration section expands and collapses",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate LoRA section header",
+      "Step 3: Verify section is collapsed by default",
+      "Step 4: Click to expand LoRA section",
+      "Step 5: Verify LoRA options are now visible",
+      "Step 6: Click to collapse LoRA section",
+      "Step 7: Verify LoRA options are hidden"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Enabling LoRA auto-adjusts generation parameters",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand LoRA section",
+      "Step 3: Check Enable LoRA checkbox",
+      "Step 4: Verify sample steps auto-adjusts to 8",
+      "Step 5: Verify text guide scale auto-adjusts to 1.0",
+      "Step 6: Verify audio guide scale auto-adjusts to 2.0",
+      "Step 7: Uncheck Enable LoRA checkbox",
+      "Step 8: Verify parameters revert to defaults"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "LoRA scale slider adjusts value correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand LoRA section",
+      "Step 3: Enable LoRA",
+      "Step 4: Locate LoRA scale slider",
+      "Step 5: Verify default value is 1.0",
+      "Step 6: Drag slider to minimum (0.5)",
+      "Step 7: Verify displayed value updates",
+      "Step 8: Drag slider to maximum (1.5)",
+      "Step 9: Verify displayed value updates"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "TeaCache acceleration checkbox works correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate acceleration options",
+      "Step 3: Locate TeaCache checkbox",
+      "Step 4: Verify checkbox is unchecked by default",
+      "Step 5: Click to enable TeaCache",
+      "Step 6: Verify checkbox is now checked"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "FP8 Quantization checkbox works correctly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate acceleration options",
+      "Step 3: Locate FP8 Quantization checkbox",
+      "Step 4: Verify checkbox is unchecked by default",
+      "Step 5: Click to enable FP8 Quantization",
+      "Step 6: Verify checkbox is now checked"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Generate button is disabled without required inputs",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Verify Generate button is disabled",
+      "Step 3: Upload an image file",
+      "Step 4: Verify Generate button is still disabled",
+      "Step 5: Upload an audio file",
+      "Step 6: Verify Generate button is now enabled"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "480p resolution warning badge is displayed",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate resolution warning badge",
+      "Step 3: Verify badge displays '480p recommended'",
+      "Step 4: Verify tooltip explains 720p is not safe for 3080"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "I2V generation creates video from image and audio",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Upload a PNG image file",
+      "Step 3: Upload a WAV audio file",
+      "Step 4: Enter prompt 'A person talking'",
+      "Step 5: Keep default parameters",
+      "Step 6: Click Generate button",
+      "Step 7: Verify button shows loading spinner",
+      "Step 8: Verify progress updates via SSE",
+      "Step 9: Wait for generation to complete",
+      "Step 10: Verify video player shows result",
+      "Step 11: Verify success toast notification appears",
+      "Step 12: Verify output appears in History tab"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "V2V generation creates video from video and audio",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Toggle to V2V mode",
+      "Step 3: Upload an MP4 video file",
+      "Step 4: Upload a WAV audio file",
+      "Step 5: Enter prompt 'A person speaking'",
+      "Step 6: Click Generate button",
+      "Step 7: Verify progress updates via SSE",
+      "Step 8: Wait for generation to complete",
+      "Step 9: Verify video player shows result",
+      "Step 10: Verify output appears in History tab"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Generation with LoRA uses 8-step acceleration",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Upload image and audio files",
+      "Step 3: Expand LoRA section",
+      "Step 4: Enable LoRA acceleration",
+      "Step 5: Set LoRA model path",
+      "Step 6: Click Generate button",
+      "Step 7: Verify generation uses 8 steps",
+      "Step 8: Verify generation completes faster than 40-step",
+      "Step 9: Verify output quality is acceptable"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Multi-person generation with multiple audio tracks",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Upload image with multiple people",
+      "Step 3: Upload first audio file (person1)",
+      "Step 4: Add and upload second audio file (person2)",
+      "Step 5: Enter prompt 'Two people talking'",
+      "Step 6: Click Generate button",
+      "Step 7: Verify multi-person mode is activated",
+      "Step 8: Verify progress updates via SSE",
+      "Step 9: Wait for generation to complete",
+      "Step 10: Verify output shows synchronized lip movements for both persons"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Generation progress is displayed via SSE",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Verify progress percentage is displayed",
+      "Step 3: Verify current step number is shown",
+      "Step 4: Verify progress bar animates smoothly",
+      "Step 5: Verify progress updates at regular intervals"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Generation can be cancelled while running",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Wait for progress to reach ~20%",
+      "Step 3: Click Cancel button",
+      "Step 4: Verify job is cancelled",
+      "Step 5: Verify cancellation notification appears",
+      "Step 6: Verify UI returns to ready state"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Video player preview works after generation",
+    "steps": [
+      "Step 1: Complete a generation job",
+      "Step 2: Verify video player is visible",
+      "Step 3: Click play button on video player",
+      "Step 4: Verify video plays correctly",
+      "Step 5: Verify audio is synchronized",
+      "Step 6: Verify player controls work (pause, seek, volume)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Output path is displayed after generation",
+    "steps": [
+      "Step 1: Complete a generation job",
+      "Step 2: Locate output path display",
+      "Step 3: Verify path is shown correctly",
+      "Step 4: Verify path uses monospace font"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Open folder button opens output directory",
+    "steps": [
+      "Step 1: Complete a generation job",
+      "Step 2: Locate Open folder button",
+      "Step 3: Click Open folder button",
+      "Step 4: Verify file explorer opens to output directory"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Log viewer shows generation logs",
+    "steps": [
+      "Step 1: Complete a generation job",
+      "Step 2: Locate expandable log viewer",
+      "Step 3: Click to expand log viewer",
+      "Step 4: Verify logs are displayed",
+      "Step 5: Verify logs contain generation progress information",
+      "Step 6: Verify logs are scrollable"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Post-process tab video selector lists recent outputs",
+    "steps": [
+      "Step 1: Generate at least one video",
+      "Step 2: Navigate to Post-process tab",
+      "Step 3: Locate video selector dropdown",
+      "Step 4: Click to open dropdown",
+      "Step 5: Verify recent outputs are listed",
+      "Step 6: Select a video from the list",
+      "Step 7: Verify video preview is displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Post-process tab shows detected video info",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a video from outputs or upload one",
+      "Step 3: Verify detected FPS is displayed",
+      "Step 4: Verify detected resolution is displayed",
+      "Step 5: Verify detected duration is displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Interpolation enable checkbox works correctly",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a source video",
+      "Step 3: Locate interpolation section",
+      "Step 4: Check Enable interpolation checkbox",
+      "Step 5: Verify interpolation options become active",
+      "Step 6: Uncheck Enable interpolation checkbox",
+      "Step 7: Verify interpolation options become inactive"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Interpolation 2x FPS toggle shows target FPS preview",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a 24fps source video",
+      "Step 3: Enable interpolation",
+      "Step 4: Select 2x FPS mode",
+      "Step 5: Verify target FPS preview shows 48fps",
+      "Step 6: Select keep FPS mode",
+      "Step 7: Verify target FPS preview shows 24fps"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscale enable checkbox works correctly",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a source video",
+      "Step 3: Locate upscale section",
+      "Step 4: Check Enable upscale checkbox",
+      "Step 5: Verify upscale options become active",
+      "Step 6: Uncheck Enable upscale checkbox",
+      "Step 7: Verify upscale options become inactive"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscale target resolution selector works correctly",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Enable upscaling",
+      "Step 3: Select 720p target resolution",
+      "Step 4: Verify 720p is selected",
+      "Step 5: Select 1080p target resolution",
+      "Step 6: Verify 1080p is selected"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscale tile size selector works correctly",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Enable upscaling",
+      "Step 3: Locate tile size selector",
+      "Step 4: Verify default is 128",
+      "Step 5: Select 64 tile size",
+      "Step 6: Verify 64 is selected"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Frame interpolation with RIFE doubles FPS",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a 24fps video",
+      "Step 3: Enable interpolation with 2x mode",
+      "Step 4: Disable upscaling",
+      "Step 5: Click Run Post-process",
+      "Step 6: Verify progress shows 'Interpolating' stage",
+      "Step 7: Wait for completion",
+      "Step 8: Verify output video is 48fps",
+      "Step 9: Verify audio is preserved"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscaling with Real-ESRGAN to 720p",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a 480p video",
+      "Step 3: Disable interpolation",
+      "Step 4: Enable upscaling to 720p",
+      "Step 5: Click Run Post-process",
+      "Step 6: Verify progress shows 'Upscaling' stage",
+      "Step 7: Wait for completion",
+      "Step 8: Verify output video is 720p",
+      "Step 9: Verify audio is preserved"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscaling with Real-ESRGAN to 1080p",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a 480p video",
+      "Step 3: Disable interpolation",
+      "Step 4: Enable upscaling to 1080p",
+      "Step 5: Click Run Post-process",
+      "Step 6: Verify progress shows 'Upscaling' stage",
+      "Step 7: Wait for completion",
+      "Step 8: Verify output video is 1080p"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Combined interpolation and upscaling post-process",
+    "steps": [
+      "Step 1: Navigate to Post-process tab",
+      "Step 2: Select a 480p 24fps video",
+      "Step 3: Enable interpolation with 2x FPS",
+      "Step 4: Enable upscaling to 720p",
+      "Step 5: Click Run Post-process",
+      "Step 6: Verify progress shows 'Interpolating' stage",
+      "Step 7: Verify progress shows 'Upscaling' stage",
+      "Step 8: Verify progress shows 'Encoding' stage",
+      "Step 9: Wait for completion",
+      "Step 10: Verify output is 720p at 48fps",
+      "Step 11: Verify audio is preserved"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Post-process multi-stage progress indicator",
+    "steps": [
+      "Step 1: Start a post-process job with both interpolation and upscaling",
+      "Step 2: Verify progress indicator shows current stage",
+      "Step 3: Verify stage transitions are smooth",
+      "Step 4: Verify percentage progress within each stage"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Pipeline tab combines generation and post-process inputs",
+    "steps": [
+      "Step 1: Navigate to Pipeline tab",
+      "Step 2: Verify image/video dropzone is present",
+      "Step 3: Verify audio upload is present",
+      "Step 4: Verify prompt input is present",
+      "Step 5: Verify generation parameters section is present",
+      "Step 6: Verify final output settings are present"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Pipeline final output settings work correctly",
+    "steps": [
+      "Step 1: Navigate to Pipeline tab",
+      "Step 2: Locate Target FPS selector",
+      "Step 3: Select 2x FPS option",
+      "Step 4: Locate Target Resolution selector",
+      "Step 5: Select 720p option",
+      "Step 6: Verify both settings are displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Full pipeline execution from image to 720p output",
+    "steps": [
+      "Step 1: Navigate to Pipeline tab",
+      "Step 2: Upload a PNG image",
+      "Step 3: Upload a WAV audio file",
+      "Step 4: Enter prompt 'A person talking'",
+      "Step 5: Set target FPS to 2x",
+      "Step 6: Set target resolution to 720p",
+      "Step 7: Click 'Run Full Pipeline'",
+      "Step 8: Verify Stage indicator shows 'Generate'",
+      "Step 9: Wait for generation stage to complete",
+      "Step 10: Verify Stage indicator shows 'Interpolate'",
+      "Step 11: Wait for interpolation stage to complete",
+      "Step 12: Verify Stage indicator shows 'Upscale'",
+      "Step 13: Wait for upscale stage to complete",
+      "Step 14: Verify final video preview is shown",
+      "Step 15: Verify output is 720p with 2x FPS"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Pipeline stage progress indicator works correctly",
+    "steps": [
+      "Step 1: Start a full pipeline execution",
+      "Step 2: Verify step circles show Generate as active",
+      "Step 3: After generation, verify Interpolate becomes active",
+      "Step 4: After interpolation, verify Upscale becomes active",
+      "Step 5: Verify completed stages show checkmarks"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Pipeline provides links to intermediate files",
+    "steps": [
+      "Step 1: Complete a full pipeline execution",
+      "Step 2: Locate intermediate files section",
+      "Step 3: Verify link to 480p generated video is present",
+      "Step 4: Verify link to interpolated video is present",
+      "Step 5: Click on intermediate file links to verify they work"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Pipeline can be cancelled at any stage",
+    "steps": [
+      "Step 1: Start a full pipeline execution",
+      "Step 2: Wait for generation to start",
+      "Step 3: Click Cancel button",
+      "Step 4: Verify pipeline is cancelled",
+      "Step 5: Verify UI returns to ready state"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History tab lists all generated outputs",
+    "steps": [
+      "Step 1: Generate multiple videos",
+      "Step 2: Navigate to History tab",
+      "Step 3: Verify all outputs are listed",
+      "Step 4: Verify thumbnails are displayed for each output",
+      "Step 5: Verify output cards show filename, resolution, FPS, duration"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History grid/list view toggle works correctly",
+    "steps": [
+      "Step 1: Navigate to History tab with outputs",
+      "Step 2: Verify grid view is displayed by default",
+      "Step 3: Click list view toggle",
+      "Step 4: Verify outputs display in list format",
+      "Step 5: Click grid view toggle",
+      "Step 6: Verify outputs display in grid format"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History filter by type works correctly",
+    "steps": [
+      "Step 1: Generate videos of different types (generate, interpolate, upscale, pipeline)",
+      "Step 2: Navigate to History tab",
+      "Step 3: Select 'generate' type filter",
+      "Step 4: Verify only generated videos are shown",
+      "Step 5: Select 'pipeline' type filter",
+      "Step 6: Verify only pipeline outputs are shown",
+      "Step 7: Clear filter",
+      "Step 8: Verify all outputs are shown again"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History filter by resolution works correctly",
+    "steps": [
+      "Step 1: Create outputs of different resolutions",
+      "Step 2: Navigate to History tab",
+      "Step 3: Select '480p' resolution filter",
+      "Step 4: Verify only 480p outputs are shown",
+      "Step 5: Select '720p' resolution filter",
+      "Step 6: Verify only 720p outputs are shown"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History search by filename works correctly",
+    "steps": [
+      "Step 1: Navigate to History tab with multiple outputs",
+      "Step 2: Enter search term matching one filename",
+      "Step 3: Verify matching outputs are shown",
+      "Step 4: Verify non-matching outputs are hidden",
+      "Step 5: Clear search",
+      "Step 6: Verify all outputs are shown"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History sort by date works correctly",
+    "steps": [
+      "Step 1: Navigate to History tab with outputs",
+      "Step 2: Click sort by date (newest first)",
+      "Step 3: Verify outputs are sorted with newest first",
+      "Step 4: Click sort by date (oldest first)",
+      "Step 5: Verify outputs are sorted with oldest first"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History video preview modal works correctly",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Click on an output card",
+      "Step 3: Verify preview modal opens",
+      "Step 4: Verify video player is displayed",
+      "Step 5: Verify player controls work",
+      "Step 6: Click close button or outside modal",
+      "Step 7: Verify modal closes"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History 'Use as Input' loads video in Post-process tab",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Locate an output card",
+      "Step 3: Click 'Use as Input' button",
+      "Step 4: Verify automatically navigated to Post-process tab",
+      "Step 5: Verify video is loaded as input",
+      "Step 6: Verify video info is displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History delete output with confirmation",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Locate an output card",
+      "Step 3: Click delete button",
+      "Step 4: Verify confirmation dialog appears",
+      "Step 5: Click Cancel in dialog",
+      "Step 6: Verify output is not deleted",
+      "Step 7: Click delete button again",
+      "Step 8: Click Confirm in dialog",
+      "Step 9: Verify output is deleted",
+      "Step 10: Verify output no longer appears in list"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History open folder button works correctly",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Locate an output card",
+      "Step 3: Click 'Open folder' button",
+      "Step 4: Verify file explorer opens to output location"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History clean cache button clears work directory",
+    "steps": [
+      "Step 1: Generate some videos to create cache files",
+      "Step 2: Navigate to History tab",
+      "Step 3: Click 'Clean Cache' button",
+      "Step 4: Verify confirmation dialog appears",
+      "Step 5: Click Confirm",
+      "Step 6: Verify work/ directory is cleaned",
+      "Step 7: Verify success notification appears"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "History pagination for large number of outputs",
+    "steps": [
+      "Step 1: Have many outputs in history (50+)",
+      "Step 2: Navigate to History tab",
+      "Step 3: Verify initial page shows limited outputs",
+      "Step 4: Click next page button",
+      "Step 5: Verify additional outputs are loaded",
+      "Step 6: Click previous page button",
+      "Step 7: Verify returns to first page"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Job queue tracks pending jobs",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Verify job appears in queue",
+      "Step 3: Verify job status is 'running'",
+      "Step 4: Wait for completion",
+      "Step 5: Verify job status changes to 'completed'"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Job logs viewer displays job output",
+    "steps": [
+      "Step 1: Complete a job",
+      "Step 2: Navigate to jobs listing",
+      "Step 3: Click on job to view details",
+      "Step 4: Locate logs viewer",
+      "Step 5: Verify logs are displayed",
+      "Step 6: Verify logs are scrollable"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Failed job can be retried",
+    "steps": [
+      "Step 1: Have a failed job in history",
+      "Step 2: Navigate to jobs listing",
+      "Step 3: Locate the failed job",
+      "Step 4: Click 'Retry' button",
+      "Step 5: Verify job restarts",
+      "Step 6: Verify job uses same parameters as original"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Job history persists in SQLite database",
+    "steps": [
+      "Step 1: Complete several jobs",
+      "Step 2: Restart the backend server",
+      "Step 3: Navigate to jobs listing",
+      "Step 4: Verify all previous jobs are still listed",
+      "Step 5: Verify job details are preserved"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error handling for missing FFmpeg",
+    "steps": [
+      "Step 1: Remove FFmpeg from PATH temporarily",
+      "Step 2: Run dependency check",
+      "Step 3: Verify FFmpeg missing error is detected",
+      "Step 4: Verify clear error message is displayed",
+      "Step 5: Verify suggested fix is provided"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error handling for missing RIFE binary",
+    "steps": [
+      "Step 1: Remove or rename RIFE binary",
+      "Step 2: Run dependency check",
+      "Step 3: Verify RIFE missing error is detected",
+      "Step 4: Verify clear error message is displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error handling for missing RealESRGAN binary",
+    "steps": [
+      "Step 1: Remove or rename RealESRGAN binary",
+      "Step 2: Run dependency check",
+      "Step 3: Verify RealESRGAN missing error is detected",
+      "Step 4: Verify clear error message is displayed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error handling for missing model weights",
+    "steps": [
+      "Step 1: Remove or rename weights directory",
+      "Step 2: Run dependency check",
+      "Step 3: Verify weights missing error is detected",
+      "Step 4: Verify error specifies which weights are missing",
+      "Step 5: Verify download command is suggested"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error handling for OOM during upscaling",
+    "steps": [
+      "Step 1: Start upscaling with tile-size 128",
+      "Step 2: If OOM error occurs, verify it is detected",
+      "Step 3: Verify suggestion to reduce tile-size to 64 is shown",
+      "Step 4: Retry with tile-size 64",
+      "Step 5: Verify upscaling completes"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Error details modal shows full error log",
+    "steps": [
+      "Step 1: Trigger a job error",
+      "Step 2: Verify error toast appears",
+      "Step 3: Click 'View Details' on error",
+      "Step 4: Verify error details modal opens",
+      "Step 5: Verify full error log is displayed",
+      "Step 6: Verify suggested fixes are shown",
+      "Step 7: Close modal"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Configuration file is loaded on startup",
+    "steps": [
+      "Step 1: Create config.yaml with custom settings",
+      "Step 2: Start the backend",
+      "Step 3: Verify configuration is loaded",
+      "Step 4: Verify paths are set from config",
+      "Step 5: Verify default parameters match config"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Configuration can be updated via API",
+    "steps": [
+      "Step 1: Send GET /api/config",
+      "Step 2: Verify current config is returned",
+      "Step 3: Send PUT /api/config with updated values",
+      "Step 4: Verify update is successful",
+      "Step 5: Send GET /api/config again",
+      "Step 6: Verify values are updated"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "UI remembers last used settings",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Change several parameters",
+      "Step 3: Complete a generation",
+      "Step 4: Refresh the page",
+      "Step 5: Navigate to Generate tab",
+      "Step 6: Verify parameters match last used values"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Settings modal allows path configuration",
+    "steps": [
+      "Step 1: Click settings button in header",
+      "Step 2: Verify settings modal opens",
+      "Step 3: Locate path settings section",
+      "Step 4: Modify weights path",
+      "Step 5: Modify tools path",
+      "Step 6: Modify outputs path",
+      "Step 7: Click Save",
+      "Step 8: Verify settings are saved"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API file upload endpoint works correctly",
+    "steps": [
+      "Step 1: Send POST /api/upload with image file",
+      "Step 2: Verify response contains file path",
+      "Step 3: Verify file exists on disk",
+      "Step 4: Send POST /api/upload with audio file",
+      "Step 5: Verify response contains file path"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API file serving endpoint works correctly",
+    "steps": [
+      "Step 1: Upload a file via API",
+      "Step 2: Send GET /api/files/:filename",
+      "Step 3: Verify file content is returned",
+      "Step 4: Verify correct content-type header"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API outputs serving endpoint works correctly",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Send GET /api/outputs/serve/:filename",
+      "Step 3: Verify video is served correctly",
+      "Step 4: Verify video is streamable"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API outputs list endpoint returns all outputs",
+    "steps": [
+      "Step 1: Generate multiple videos",
+      "Step 2: Send GET /api/outputs",
+      "Step 3: Verify all outputs are listed",
+      "Step 4: Verify output details include resolution, fps, duration"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API output details endpoint returns metadata",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Get output ID from list",
+      "Step 3: Send GET /api/outputs/:id",
+      "Step 4: Verify response includes file_path",
+      "Step 5: Verify response includes resolution",
+      "Step 6: Verify response includes fps",
+      "Step 7: Verify response includes duration",
+      "Step 8: Verify response includes file_size"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API output thumbnail endpoint returns image",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Get output ID",
+      "Step 3: Send GET /api/outputs/:id/thumbnail",
+      "Step 4: Verify thumbnail image is returned",
+      "Step 5: Verify content-type is image"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API output delete endpoint removes file",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Get output ID",
+      "Step 3: Send DELETE /api/outputs/:id",
+      "Step 4: Verify response indicates success",
+      "Step 5: Verify file is removed from disk",
+      "Step 6: Verify output no longer appears in list"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API jobs list endpoint returns all jobs",
+    "steps": [
+      "Step 1: Run several jobs",
+      "Step 2: Send GET /api/jobs",
+      "Step 3: Verify all jobs are listed",
+      "Step 4: Verify job details are included"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API job details endpoint returns full information",
+    "steps": [
+      "Step 1: Complete a job",
+      "Step 2: Get job ID",
+      "Step 3: Send GET /api/jobs/:id",
+      "Step 4: Verify response includes job_type",
+      "Step 5: Verify response includes status",
+      "Step 6: Verify response includes parameters",
+      "Step 7: Verify response includes timestamps"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API job logs endpoint returns log content",
+    "steps": [
+      "Step 1: Complete a job",
+      "Step 2: Get job ID",
+      "Step 3: Send GET /api/jobs/:id/logs",
+      "Step 4: Verify log content is returned",
+      "Step 5: Verify logs contain job progress information"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API cache clean endpoint clears work directory",
+    "steps": [
+      "Step 1: Run some jobs to create cache files",
+      "Step 2: Verify work/ directory has content",
+      "Step 3: Send POST /api/cache/clean",
+      "Step 4: Verify response indicates success",
+      "Step 5: Verify work/ directory is cleared"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "SSE stream provides real-time progress updates",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Connect to GET /api/generate/:job_id/stream",
+      "Step 3: Verify SSE events are received",
+      "Step 4: Verify events contain progress percentage",
+      "Step 5: Verify events contain current step info",
+      "Step 6: Verify final event indicates completion"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Input JSON is correctly generated for single person",
+    "steps": [
+      "Step 1: Upload image and single audio file",
+      "Step 2: Enter prompt",
+      "Step 3: Start generation",
+      "Step 4: Check generated input.json in work directory",
+      "Step 5: Verify prompt field is present",
+      "Step 6: Verify cond_video points to image",
+      "Step 7: Verify cond_audio.person1 points to audio"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Input JSON is correctly generated for multi-person",
+    "steps": [
+      "Step 1: Upload image",
+      "Step 2: Upload first audio (person1)",
+      "Step 3: Add and upload second audio (person2)",
+      "Step 4: Enter prompt",
+      "Step 5: Start generation",
+      "Step 6: Check generated input.json",
+      "Step 7: Verify cond_audio.person1 is present",
+      "Step 8: Verify cond_audio.person2 is present"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "FFprobe correctly detects video FPS",
+    "steps": [
+      "Step 1: Upload a video with known FPS (24fps)",
+      "Step 2: Verify detected FPS is displayed as 24",
+      "Step 3: Upload a different video (30fps)",
+      "Step 4: Verify detected FPS is displayed as 30"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Audio is correctly extracted and preserved through pipeline",
+    "steps": [
+      "Step 1: Generate a video with audio",
+      "Step 2: Verify output video has audio track",
+      "Step 3: Run interpolation on output",
+      "Step 4: Verify interpolated video has audio track",
+      "Step 5: Run upscaling on interpolated output",
+      "Step 6: Verify final output has audio track",
+      "Step 7: Play final video and verify audio sync"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Temporary files are isolated per job",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Note the job ID",
+      "Step 3: Verify work/<job_id>/ directory is created",
+      "Step 4: Verify input.json is in job directory",
+      "Step 5: Start another job",
+      "Step 6: Verify new work/<job_id2>/ directory is created",
+      "Step 7: Verify jobs don't interfere with each other"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "High-quality encoding with libx264",
+    "steps": [
+      "Step 1: Complete a full pipeline job",
+      "Step 2: Analyze output video with ffprobe",
+      "Step 3: Verify video codec is H.264 (libx264)",
+      "Step 4: Verify quality settings (CRF 18-20 range)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Path handling works with spaces in directory names",
+    "steps": [
+      "Step 1: Create an input file with spaces in path",
+      "Step 2: Upload file from that path",
+      "Step 3: Start generation",
+      "Step 4: Verify generation completes without path errors"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Dependency check modal appears on first run",
+    "steps": [
+      "Step 1: Clear any first-run flags",
+      "Step 2: Start the application",
+      "Step 3: Verify dependency check modal appears",
+      "Step 4: Verify all dependencies are checked",
+      "Step 5: Verify modal shows pass/fail for each dependency",
+      "Step 6: Close modal",
+      "Step 7: Verify modal doesn't appear on next run"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Dark theme is applied throughout the application",
+    "steps": [
+      "Step 1: Load the application",
+      "Step 2: Verify background color is deep dark (#0a0a0f)",
+      "Step 3: Verify all pages use dark background",
+      "Step 4: Verify no bright white elements"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Glassmorphism cards have correct styling",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Inspect card containers",
+      "Step 3: Verify background is semi-transparent (bg-white/5)",
+      "Step 4: Verify backdrop blur is applied",
+      "Step 5: Verify border is subtle (border-white/10)",
+      "Step 6: Verify rounded corners are large (rounded-2xl)",
+      "Step 7: Verify shadow effect is present"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Primary buttons have gradient styling",
+    "steps": [
+      "Step 1: Locate primary action buttons (Generate, Run Pipeline)",
+      "Step 2: Verify gradient background (indigo to violet)",
+      "Step 3: Verify text is white",
+      "Step 4: Verify rounded corners (rounded-xl)",
+      "Step 5: Hover over button",
+      "Step 6: Verify color intensifies on hover",
+      "Step 7: Verify slight scale increase on hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Secondary buttons have correct styling",
+    "steps": [
+      "Step 1: Locate secondary action buttons",
+      "Step 2: Verify background is semi-transparent (bg-white/10)",
+      "Step 3: Verify border is present (border-white/20)",
+      "Step 4: Hover over button",
+      "Step 5: Verify background lightens on hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Danger buttons have correct styling",
+    "steps": [
+      "Step 1: Locate danger buttons (delete, cancel)",
+      "Step 2: Verify red tinted background (bg-red-500/20)",
+      "Step 3: Verify red text color (text-red-400)",
+      "Step 4: Hover over button",
+      "Step 5: Verify red intensifies on hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Input fields have correct styling",
+    "steps": [
+      "Step 1: Locate text input fields",
+      "Step 2: Verify dark background (bg-white/5)",
+      "Step 3: Verify subtle border (border-white/10)",
+      "Step 4: Verify rounded corners (rounded-xl)",
+      "Step 5: Click to focus input",
+      "Step 6: Verify focus ring appears (ring-indigo-500/50)",
+      "Step 7: Verify placeholder text is muted (text-gray-500)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Dropzone has correct styling",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Locate file dropzone",
+      "Step 3: Verify dashed border (border-2 border-dashed)",
+      "Step 4: Verify border color is muted (border-white/20)",
+      "Step 5: Drag file over dropzone",
+      "Step 6: Verify border color changes to indigo on hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Tab navigation has correct styling",
+    "steps": [
+      "Step 1: Locate tab bar",
+      "Step 2: Verify container has glass background",
+      "Step 3: Click on each tab",
+      "Step 4: Verify active tab has highlighted background (bg-white/10)",
+      "Step 5: Verify active tab has white text",
+      "Step 6: Verify inactive tabs have muted text (text-gray-400)",
+      "Step 7: Hover over inactive tab",
+      "Step 8: Verify text lightens on hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Progress bar has correct styling",
+    "steps": [
+      "Step 1: Start a job to see progress bar",
+      "Step 2: Verify track is dark (bg-white/10)",
+      "Step 3: Verify track has rounded edges",
+      "Step 4: Verify progress bar has gradient fill (indigo to cyan)",
+      "Step 5: Verify progress bar animates smoothly"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Status badges have correct styling",
+    "steps": [
+      "Step 1: Navigate to job history or outputs",
+      "Step 2: Find success badge",
+      "Step 3: Verify green background (bg-green-500/20)",
+      "Step 4: Verify green text (text-green-400)",
+      "Step 5: Find warning badge",
+      "Step 6: Verify amber styling",
+      "Step 7: Find error badge",
+      "Step 8: Verify red styling"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Typography follows design system",
+    "steps": [
+      "Step 1: Inspect page headings",
+      "Step 2: Verify font is Inter or system-ui",
+      "Step 3: Verify H1 is text-3xl font-bold",
+      "Step 4: Verify H2 is text-xl font-semibold",
+      "Step 5: Verify body text is text-sm or text-base",
+      "Step 6: Verify text color is off-white (#f0f0f5)",
+      "Step 7: Verify secondary text is muted (#8888a0)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Monospace font used for paths and logs",
+    "steps": [
+      "Step 1: Generate a video and view output path",
+      "Step 2: Verify path uses monospace font",
+      "Step 3: Expand log viewer",
+      "Step 4: Verify logs use monospace font (JetBrains Mono or Consolas)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Header has correct layout and styling",
+    "steps": [
+      "Step 1: View the header",
+      "Step 2: Verify logo and title 'InfiniteTalk Studio' are present",
+      "Step 3: Verify GPU status indicator is visible",
+      "Step 4: Verify settings button is accessible",
+      "Step 5: Verify header has fixed position",
+      "Step 6: Verify header has glass effect"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Active job indicator shows spinner when job running",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Look at header",
+      "Step 3: Verify active job indicator is visible",
+      "Step 4: Verify spinner animation is present",
+      "Step 5: Wait for job to complete",
+      "Step 6: Verify indicator disappears or changes"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Slider components have correct styling",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Expand advanced parameters",
+      "Step 3: Locate sliders",
+      "Step 4: Verify track styling matches design",
+      "Step 5: Verify thumb has visible styling",
+      "Step 6: Verify value label is visible",
+      "Step 7: Drag slider and verify smooth movement"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Checkbox components have correct styling",
+    "steps": [
+      "Step 1: Locate checkboxes in parameters section",
+      "Step 2: Verify unchecked state has correct appearance",
+      "Step 3: Click to check",
+      "Step 4: Verify checked state shows checkmark",
+      "Step 5: Verify checked state has accent color"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Modal overlays have correct styling",
+    "steps": [
+      "Step 1: Open video preview modal",
+      "Step 2: Verify backdrop is darkened",
+      "Step 3: Verify modal has glass effect",
+      "Step 4: Verify modal is centered",
+      "Step 5: Verify close button is visible",
+      "Step 6: Verify modal content is properly padded"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Toast notifications have correct styling",
+    "steps": [
+      "Step 1: Complete an action that triggers success toast",
+      "Step 2: Verify toast appears from top-right",
+      "Step 3: Verify success toast has green accent",
+      "Step 4: Trigger an error",
+      "Step 5: Verify error toast has red accent",
+      "Step 6: Verify toasts animate in smoothly"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Card hover effects work correctly",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Hover over an output card",
+      "Step 3: Verify slight scale increase (scale-[1.01])",
+      "Step 4: Verify background lightens slightly (bg-white/[0.07])",
+      "Step 5: Verify transition is smooth (300ms)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Button press effects work correctly",
+    "steps": [
+      "Step 1: Locate primary button",
+      "Step 2: Press and hold button",
+      "Step 3: Verify scale decreases slightly (scale-95)",
+      "Step 4: Release button",
+      "Step 5: Verify scale returns to normal"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Loading spinners have correct styling",
+    "steps": [
+      "Step 1: Start a job",
+      "Step 2: Locate loading spinner on button",
+      "Step 3: Verify spinner animates (animate-spin)",
+      "Step 4: Verify spinner has gradient color"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Skeleton loading states have correct styling",
+    "steps": [
+      "Step 1: Navigate to History tab while loading",
+      "Step 2: Verify skeleton placeholders are shown",
+      "Step 3: Verify skeletons have pulse animation (animate-pulse)",
+      "Step 4: Verify skeleton background is subtle (bg-white/10)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Page spacing follows design system",
+    "steps": [
+      "Step 1: Inspect page padding",
+      "Step 2: Verify desktop padding is p-8",
+      "Step 3: Resize to mobile width",
+      "Step 4: Verify mobile padding is p-4",
+      "Step 5: Verify card gaps are gap-6",
+      "Step 6: Verify section gaps are gap-8"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Color palette is consistent throughout app",
+    "steps": [
+      "Step 1: Navigate through all tabs",
+      "Step 2: Verify accent colors are consistent (indigo/violet)",
+      "Step 3: Verify success colors are green (#22c55e)",
+      "Step 4: Verify warning colors are amber (#eab308)",
+      "Step 5: Verify error colors are red (#ef4444)",
+      "Step 6: Verify progress colors are cyan (#06b6d4)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Responsive layout on tablet viewport",
+    "steps": [
+      "Step 1: Resize browser to tablet width (768px)",
+      "Step 2: Verify layout adapts appropriately",
+      "Step 3: Verify cards stack correctly",
+      "Step 4: Verify text remains readable",
+      "Step 5: Verify buttons are appropriately sized",
+      "Step 6: Navigate through all tabs",
+      "Step 7: Verify no horizontal overflow"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Responsive layout on mobile viewport",
+    "steps": [
+      "Step 1: Resize browser to mobile width (375px)",
+      "Step 2: Verify layout adapts for mobile",
+      "Step 3: Verify tab navigation is usable",
+      "Step 4: Verify forms are usable",
+      "Step 5: Verify buttons are touch-friendly size",
+      "Step 6: Verify dropzone works on mobile",
+      "Step 7: Verify no content is cut off"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Page transitions animate smoothly",
+    "steps": [
+      "Step 1: Click on different tabs",
+      "Step 2: Verify content fades in (duration-300)",
+      "Step 3: Verify transition is smooth",
+      "Step 4: Verify no jarring layout shifts"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Tab switch animation works correctly",
+    "steps": [
+      "Step 1: Click between tabs",
+      "Step 2: Verify tab indicator slides smoothly",
+      "Step 3: Verify content fades during switch",
+      "Step 4: Verify animation completes quickly"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Collapsible sections animate smoothly",
+    "steps": [
+      "Step 1: Navigate to Generate tab",
+      "Step 2: Click Advanced parameters to expand",
+      "Step 3: Verify section animates open",
+      "Step 4: Click to collapse",
+      "Step 5: Verify section animates closed",
+      "Step 6: Verify no layout jumps"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Video player has correct styling",
+    "steps": [
+      "Step 1: Generate a video to see player",
+      "Step 2: Verify player has dark theme",
+      "Step 3: Verify controls are visible",
+      "Step 4: Verify player fits within container",
+      "Step 5: Verify rounded corners on player"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Output cards show thumbnails correctly",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Verify thumbnails are displayed",
+      "Step 3: Verify thumbnails have correct aspect ratio",
+      "Step 4: Verify thumbnails have rounded corners",
+      "Step 5: Verify thumbnails load without distortion"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Pipeline stage circles have correct styling",
+    "steps": [
+      "Step 1: Start a pipeline job",
+      "Step 2: View stage progress indicator",
+      "Step 3: Verify completed stages show checkmarks",
+      "Step 4: Verify current stage is highlighted",
+      "Step 5: Verify pending stages are muted",
+      "Step 6: Verify connecting lines between stages"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Confirmation dialogs have correct styling",
+    "steps": [
+      "Step 1: Click delete on an output",
+      "Step 2: Verify confirmation dialog appears",
+      "Step 3: Verify dialog has glass effect",
+      "Step 4: Verify warning icon/color is present",
+      "Step 5: Verify buttons have correct styling",
+      "Step 6: Verify dialog is properly centered"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Scrollbars have custom styling",
+    "steps": [
+      "Step 1: Navigate to History tab with many outputs",
+      "Step 2: Scroll the page",
+      "Step 3: Verify scrollbar has dark theme",
+      "Step 4: Verify scrollbar is not default browser style",
+      "Step 5: Check log viewer scrollbar styling"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Focus states are visible for accessibility",
+    "steps": [
+      "Step 1: Tab through form elements",
+      "Step 2: Verify focus ring is visible on buttons",
+      "Step 3: Verify focus ring is visible on inputs",
+      "Step 4: Verify focus ring is visible on checkboxes",
+      "Step 5: Verify focus ring uses accent color (indigo)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Disabled states are visually distinct",
+    "steps": [
+      "Step 1: Navigate to Generate tab without files",
+      "Step 2: Verify Generate button is visually disabled",
+      "Step 3: Verify opacity is reduced (opacity-50)",
+      "Step 4: Verify cursor shows not-allowed",
+      "Step 5: Verify button doesn't respond to hover"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Icons are consistent (lucide-react)",
+    "steps": [
+      "Step 1: Review icons throughout the app",
+      "Step 2: Verify icons are from lucide-react",
+      "Step 3: Verify icon sizes are consistent",
+      "Step 4: Verify icon colors match text colors",
+      "Step 5: Verify icons align properly with text"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Dropdown menus have correct styling",
+    "steps": [
+      "Step 1: Locate video selector dropdown in Post-process",
+      "Step 2: Click to open dropdown",
+      "Step 3: Verify dropdown has glass effect",
+      "Step 4: Verify items have hover state",
+      "Step 5: Verify selected item is highlighted",
+      "Step 6: Verify dropdown closes smoothly"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Resolution badge styling in History cards",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Locate resolution badges on cards",
+      "Step 3: Verify badge background (bg-white/10)",
+      "Step 4: Verify badge text is readable",
+      "Step 5: Verify badge has rounded corners"
+    ],
+    "passes": false
+  },
+  {
+    "category": "style",
+    "description": "Footer has correct styling and fixed position",
+    "steps": [
+      "Step 1: Scroll down on a long page",
+      "Step 2: Verify footer remains fixed at bottom",
+      "Step 3: Verify footer has glass effect",
+      "Step 4: Verify quick action buttons are accessible",
+      "Step 5: Verify system status is visible in footer"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API generate endpoint creates correct subprocess command",
+    "steps": [
+      "Step 1: Send POST /api/generate with all parameters",
+      "Step 2: Verify InfiniteTalk subprocess is launched",
+      "Step 3: Verify --ckpt_dir parameter is correct",
+      "Step 4: Verify --wav2vec_dir parameter is correct",
+      "Step 5: Verify --infinitetalk_dir parameter is correct",
+      "Step 6: Verify --input_json parameter points to generated JSON",
+      "Step 7: Verify --size parameter is infinitetalk-480",
+      "Step 8: Verify --sample_steps matches request",
+      "Step 9: Verify --motion_frame matches request",
+      "Step 10: Verify --sample_text_guide_scale matches request",
+      "Step 11: Verify --sample_audio_guide_scale matches request"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Low VRAM mode sets correct parameter",
+    "steps": [
+      "Step 1: Enable Low VRAM mode (default)",
+      "Step 2: Start generation",
+      "Step 3: Verify --num_persistent_param_in_dit 0 is passed",
+      "Step 4: Disable Low VRAM mode",
+      "Step 5: Start generation",
+      "Step 6: Verify parameter is not passed or has higher value"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "TeaCache option adds correct flag",
+    "steps": [
+      "Step 1: Enable TeaCache option",
+      "Step 2: Start generation",
+      "Step 3: Verify --use_teacache flag is passed to subprocess"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "FP8 quantization option adds correct parameters",
+    "steps": [
+      "Step 1: Enable FP8 Quantization option",
+      "Step 2: Start generation",
+      "Step 3: Verify --quant fp8 flag is passed",
+      "Step 4: Verify --quant_dir path is passed if configured"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "LoRA parameters are passed correctly",
+    "steps": [
+      "Step 1: Enable LoRA",
+      "Step 2: Set LoRA path",
+      "Step 3: Set LoRA scale to 0.8",
+      "Step 4: Start generation",
+      "Step 5: Verify --lora_dir is passed",
+      "Step 6: Verify --lora_scale 0.8 is passed",
+      "Step 7: Verify sample_steps is 8"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "RIFE interpolation command is correct",
+    "steps": [
+      "Step 1: Run interpolation on a video",
+      "Step 2: Verify rife-ncnn-vulkan is called",
+      "Step 3: Verify input frames directory is correct",
+      "Step 4: Verify output frames directory is correct",
+      "Step 5: Verify 2x interpolation is applied"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "RealESRGAN upscale command is correct",
+    "steps": [
+      "Step 1: Run upscaling on a video",
+      "Step 2: Verify realesrgan-ncnn-vulkan is called",
+      "Step 3: Verify input frames directory is correct",
+      "Step 4: Verify output frames directory is correct",
+      "Step 5: Verify -n realesrgan-x4plus is used",
+      "Step 6: Verify tile-size parameter is passed"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "FFmpeg encoding uses high quality settings",
+    "steps": [
+      "Step 1: Complete a post-process job",
+      "Step 2: Analyze FFmpeg command used",
+      "Step 3: Verify libx264 codec is used",
+      "Step 4: Verify CRF value is 18-20",
+      "Step 5: Verify audio is included in output"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Output filename includes metadata",
+    "steps": [
+      "Step 1: Complete a full pipeline",
+      "Step 2: Check output filename",
+      "Step 3: Verify filename contains resolution (720p)",
+      "Step 4: Verify filename contains FPS info",
+      "Step 5: Verify filename is human-readable"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Thumbnail generation works correctly",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Verify thumbnail is created",
+      "Step 3: Verify thumbnail path is saved to database",
+      "Step 4: Verify thumbnail is accessible via API",
+      "Step 5: Verify thumbnail is displayed in History"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Database stores job parameters correctly",
+    "steps": [
+      "Step 1: Start a job with specific parameters",
+      "Step 2: Query database for job record",
+      "Step 3: Verify parameters JSON contains sample_steps",
+      "Step 4: Verify parameters JSON contains motion_frame",
+      "Step 5: Verify parameters JSON contains guide scales",
+      "Step 6: Verify parameters JSON contains LoRA settings if used"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Database stores output metadata correctly",
+    "steps": [
+      "Step 1: Generate a video",
+      "Step 2: Query database for output record",
+      "Step 3: Verify file_path is correct",
+      "Step 4: Verify resolution is stored",
+      "Step 5: Verify fps is stored",
+      "Step 6: Verify duration is stored",
+      "Step 7: Verify file_size is stored",
+      "Step 8: Verify created_at timestamp is correct"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Settings are persisted to database",
+    "steps": [
+      "Step 1: Open settings modal",
+      "Step 2: Change a default parameter",
+      "Step 3: Save settings",
+      "Step 4: Query database settings table",
+      "Step 5: Verify setting is stored",
+      "Step 6: Refresh page",
+      "Step 7: Verify setting is loaded from database"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Graceful error handling for invalid file upload",
+    "steps": [
+      "Step 1: Try to upload an invalid file type (e.g., .txt)",
+      "Step 2: Verify error message is displayed",
+      "Step 3: Verify error suggests valid file types",
+      "Step 4: Verify UI remains functional"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Graceful handling of corrupted video file",
+    "steps": [
+      "Step 1: Upload a corrupted video file",
+      "Step 2: Try to run post-processing",
+      "Step 3: Verify error is detected",
+      "Step 4: Verify clear error message is shown",
+      "Step 5: Verify UI remains functional"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Check scripts/check_deps.py validates all dependencies",
+    "steps": [
+      "Step 1: Run python scripts/check_deps.py",
+      "Step 2: Verify FFmpeg check is performed",
+      "Step 3: Verify FFprobe check is performed",
+      "Step 4: Verify RIFE binary check is performed",
+      "Step 5: Verify RealESRGAN binary check is performed",
+      "Step 6: Verify Vulkan check is performed",
+      "Step 7: Verify all weight paths are checked",
+      "Step 8: Verify clear output for pass/fail status"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Check scripts/download_weights.py has correct commands",
+    "steps": [
+      "Step 1: Read scripts/download_weights.py",
+      "Step 2: Verify huggingface-cli commands are present",
+      "Step 3: Verify Wan2.1-I2V-14B-480P download command",
+      "Step 4: Verify chinese-wav2vec2-base download command",
+      "Step 5: Verify InfiniteTalk weights download command",
+      "Step 6: Verify correct local directories are specified"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "README contains complete setup instructions",
+    "steps": [
+      "Step 1: Read README.md",
+      "Step 2: Verify conda environment setup is documented",
+      "Step 3: Verify PyTorch installation command is present",
+      "Step 4: Verify xformers installation is documented",
+      "Step 5: Verify flash-attention installation is documented",
+      "Step 6: Verify RIFE binary setup is explained",
+      "Step 7: Verify RealESRGAN binary setup is explained",
+      "Step 8: Verify weight download instructions are present",
+      "Step 9: Verify frontend and backend start commands are documented"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Config.yaml has all required settings",
+    "steps": [
+      "Step 1: Read config.yaml",
+      "Step 2: Verify weights paths section exists",
+      "Step 3: Verify tools paths section exists",
+      "Step 4: Verify outputs path is configured",
+      "Step 5: Verify work path is configured",
+      "Step 6: Verify default generation parameters are present",
+      "Step 7: Verify default post-processing settings are present"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Video preview works in modal with full controls",
+    "steps": [
+      "Step 1: Navigate to History tab",
+      "Step 2: Click on a video card to open preview",
+      "Step 3: Verify modal opens with video player",
+      "Step 4: Click play button",
+      "Step 5: Verify video plays",
+      "Step 6: Test pause functionality",
+      "Step 7: Test seek functionality",
+      "Step 8: Test volume control",
+      "Step 9: Test fullscreen toggle",
+      "Step 10: Close modal"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API CORS allows frontend requests",
+    "steps": [
+      "Step 1: Verify CORS middleware is configured in FastAPI",
+      "Step 2: Make request from frontend to backend",
+      "Step 3: Verify request succeeds without CORS error",
+      "Step 4: Verify proper CORS headers in response"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Static file serving works for outputs",
+    "steps": [
+      "Step 1: Generate a video output",
+      "Step 2: Request video via static file endpoint",
+      "Step 3: Verify video streams correctly",
+      "Step 4: Verify video can be played in browser"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Async subprocess handling doesn't block server",
+    "steps": [
+      "Step 1: Start a long-running generation job",
+      "Step 2: Make other API requests while job is running",
+      "Step 3: Verify API responses are timely",
+      "Step 4: Verify job continues in background",
+      "Step 5: Verify progress updates are received"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Subprocess output is captured to log file",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Wait for completion",
+      "Step 3: Check log file in work/<job_id>/logs.txt",
+      "Step 4: Verify subprocess output is captured",
+      "Step 5: Verify errors are logged if any"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Job cancellation terminates subprocess",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Click cancel",
+      "Step 3: Verify subprocess is terminated",
+      "Step 4: Verify no zombie processes remain",
+      "Step 5: Verify partial output files are cleaned up"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "API returns proper error codes",
+    "steps": [
+      "Step 1: Request non-existent job /api/jobs/999",
+      "Step 2: Verify 404 status code",
+      "Step 3: Send invalid data to /api/generate",
+      "Step 4: Verify 400 status code with error message",
+      "Step 5: Request with missing required field",
+      "Step 6: Verify 422 validation error"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Frontend handles API errors gracefully",
+    "steps": [
+      "Step 1: Stop the backend server",
+      "Step 2: Try to use frontend features",
+      "Step 3: Verify connection error is displayed",
+      "Step 4: Restart backend",
+      "Step 5: Verify frontend recovers",
+      "Step 6: Verify features work after reconnection"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Frontend form validation works correctly",
+    "steps": [
+      "Step 1: Try to submit without required image",
+      "Step 2: Verify validation error shown",
+      "Step 3: Try to submit without required audio",
+      "Step 4: Verify validation error shown",
+      "Step 5: Enter invalid value in number field",
+      "Step 6: Verify validation prevents submission",
+      "Step 7: Fill all required fields correctly",
+      "Step 8: Verify form can be submitted"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Keyboard shortcuts work correctly",
+    "steps": [
+      "Step 1: Press keyboard shortcut for tab navigation",
+      "Step 2: Verify tab changes",
+      "Step 3: Press Escape to close modal",
+      "Step 4: Verify modal closes",
+      "Step 5: Test other keyboard shortcuts documented"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Application handles 10GB VRAM limitation",
+    "steps": [
+      "Step 1: Start 480p generation with Low VRAM enabled",
+      "Step 2: Monitor GPU memory usage",
+      "Step 3: Verify memory stays within 10GB",
+      "Step 4: Verify generation completes successfully",
+      "Step 5: Run post-processing",
+      "Step 6: Verify memory stays within limits"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Context API provides global state correctly",
+    "steps": [
+      "Step 1: Start a job in Generate tab",
+      "Step 2: Navigate to History tab",
+      "Step 3: Verify job status is visible in header",
+      "Step 4: Navigate back to Generate tab",
+      "Step 5: Verify job progress is still updating",
+      "Step 6: Complete job",
+      "Step 7: Verify state updates across all components"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "SSE connection handles reconnection",
+    "steps": [
+      "Step 1: Start a generation job",
+      "Step 2: Open SSE stream",
+      "Step 3: Simulate network interruption",
+      "Step 4: Verify SSE reconnects",
+      "Step 5: Verify progress updates resume"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Multiple audio tracks are ordered correctly",
+    "steps": [
+      "Step 1: Add person1 audio",
+      "Step 2: Add person2 audio",
+      "Step 3: Add person3 audio",
+      "Step 4: Verify order in UI matches person1, person2, person3",
+      "Step 5: Start generation",
+      "Step 6: Check input.json",
+      "Step 7: Verify cond_audio keys match expected order"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Video resolution detection is accurate",
+    "steps": [
+      "Step 1: Upload a 480p video",
+      "Step 2: Verify detected resolution shows 480p",
+      "Step 3: Upload a 720p video",
+      "Step 4: Verify detected resolution shows 720p",
+      "Step 5: Upload a 1080p video",
+      "Step 6: Verify detected resolution shows 1080p"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Frame extraction for post-processing works correctly",
+    "steps": [
+      "Step 1: Start post-processing on a video",
+      "Step 2: Verify frames are extracted to work/<job_id>/frames_in/",
+      "Step 3: Verify all frames are present",
+      "Step 4: Verify frame numbering is sequential"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Interpolated frames are created correctly",
+    "steps": [
+      "Step 1: Run interpolation with 2x FPS",
+      "Step 2: Check work/<job_id>/frames_interp/",
+      "Step 3: Verify frame count is approximately 2x input",
+      "Step 4: Verify intermediate frames look correct"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Upscaled frames are created correctly",
+    "steps": [
+      "Step 1: Run upscaling to 720p",
+      "Step 2: Check work/<job_id>/frames_up/",
+      "Step 3: Verify frames have correct resolution",
+      "Step 4: Verify upscaled frames look clean without artifacts"
+    ],
+    "passes": false
+  }
+]

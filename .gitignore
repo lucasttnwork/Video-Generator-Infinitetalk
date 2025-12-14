@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.env
+
+# Logs
+*.log
+logs/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agent outputs
+generations/
+
+# Temp files
+*.temp
+*.tmp
+
+# Model weights (too large for git)
+weights/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
