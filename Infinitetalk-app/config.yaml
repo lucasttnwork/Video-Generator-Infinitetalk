@@ -1,0 +1,64 @@
+# InfiniteTalk 3080 Studio Configuration
+
+paths:
+  # Model weights directories
+  ckpt_dir: "./weights/Wan2.1-I2V-14B-480P"
+  wav2vec_dir: "./weights/chinese-wav2vec2-base"
+  infinitetalk_dir: "./weights/InfiniteTalk"
+
+  # Tool binaries
+  rife_binary: "./tools/rife/rife-ncnn-vulkan.exe"
+  realesrgan_binary: "./tools/realesrgan/realesrgan-ncnn-vulkan.exe"
+
+  # Runtime directories
+  vendor_dir: "./vendor/InfiniteTalk"
+  inputs_dir: "./inputs"
+  outputs_dir: "./outputs"
+  work_dir: "./work"
+
+generation:
+  # Default generation parameters
+  size: "infinitetalk-480"
+  mode: "streaming"
+  sample_steps: 40
+  motion_frame: 9
+  sample_text_guide_scale: 5.0
+  sample_audio_guide_scale: 4.0
+  max_frame_num: 1000
+  low_vram: true  # --num_persistent_param_in_dit 0
+
+  # LoRA settings (disabled by default)
+  use_lora: false
+  lora_dir: ""
+  lora_scale: 1.0
+
+  # Acceleration options
+  use_teacache: false
+  teacache_thresh: 0.3
+  use_fp8: false
+
+postprocess:
+  # Frame interpolation (RIFE)
+  interpolation:
+    enabled: false
+    multiplier: 2  # 2x FPS
+
+  # Upscaling (Real-ESRGAN)
+  upscale:
+    enabled: false
+    target_resolution: "720p"  # 720p or 1080p
+    tile_size: 128  # Use 64 if OOM
+    model: "realesrgan-x4plus"
+
+encoding:
+  # FFmpeg encoding settings
+  codec: "libx264"
+  crf: 18
+  preset: "medium"
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
