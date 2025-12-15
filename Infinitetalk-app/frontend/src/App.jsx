@@ -1,13 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
 
-// Layout components (to be implemented)
-// import Header from './components/layout/Header'
-// import TabBar from './components/layout/TabBar'
-// import Footer from './components/layout/Footer'
-
-// Tab components (to be implemented)
-// import GenerateTab from './components/generate/GenerateTab'
+// Tab components
+import GenerateTab from './components/generate/GenerateTab'
 // import PostProcessTab from './components/postprocess/PostProcessTab'
 // import PipelineTab from './components/pipeline/PipelineTab'
 // import HistoryTab from './components/history/HistoryTab'
@@ -23,6 +17,43 @@ function App() {
       .then((data) => setSystemStatus(data))
       .catch((err) => console.error('Health check failed:', err))
   }, [])
+
+  // Render tab content based on active tab
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'generate':
+        return <GenerateTab />
+      case 'postprocess':
+        return (
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+            <h2 className="text-xl font-semibold mb-4">Post-Process</h2>
+            <p className="text-text-secondary">
+              This tab will contain the post-process functionality.
+            </p>
+          </div>
+        )
+      case 'pipeline':
+        return (
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+            <h2 className="text-xl font-semibold mb-4">Pipeline</h2>
+            <p className="text-text-secondary">
+              This tab will contain the pipeline functionality.
+            </p>
+          </div>
+        )
+      case 'history':
+        return (
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+            <h2 className="text-xl font-semibold mb-4">History</h2>
+            <p className="text-text-secondary">
+              This tab will contain the history functionality.
+            </p>
+          </div>
+        )
+      default:
+        return null
+    }
+  }
 
   return (
     <div className="min-h-screen bg-bg-primary flex flex-col">
@@ -74,15 +105,7 @@ function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-        {/* Placeholder content - to be replaced with actual tab components */}
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-          <h2 className="text-xl font-semibold mb-4 capitalize">
-            {activeTab === 'postprocess' ? 'Post-Process' : activeTab}
-          </h2>
-          <p className="text-text-secondary">
-            This tab will contain the {activeTab} functionality.
-          </p>
-        </div>
+        {renderTabContent()}
       </main>
 
       {/* Footer */}

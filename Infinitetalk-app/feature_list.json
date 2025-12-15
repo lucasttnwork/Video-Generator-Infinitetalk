@@ -39,7 +39,7 @@
       "Step 9: Verify response includes chinese-wav2vec2-base weights status",
       "Step 10: Verify response includes InfiniteTalk weights status"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",

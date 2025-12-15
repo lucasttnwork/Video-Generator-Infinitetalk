@@ -1,0 +1,374 @@
+import { useState } from 'react'
+import FileDropzone from '../ui/FileDropzone'
+import { Sparkles, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
+
+/**
+ * Generate tab component for I2V and V2V video generation.
+ */
+export default function GenerateTab() {
+  // Input type: 'i2v' or 'v2v'
+  const [inputType, setInputType] = useState('i2v')
+
+  // Uploaded files
+  const [imageFile, setImageFile] = useState(null)
+  const [audioFiles, setAudioFiles] = useState([{ id: 1, file: null }])
+
+  // Prompt
+  const [prompt, setPrompt] = useState('')
+
+  // Advanced parameters
+  const [showAdvanced, setShowAdvanced] = useState(false)
+  const [params, setParams] = useState({
+    sampleSteps: 40,
+    motionFrame: 9,
+    textGuideScale: 5.0,
+    audioGuideScale: 4.0,
+    maxFrames: 1000,
+    lowVram: true,
+    seed: '',
+  })
+
+  // Generation state
+  const [isGenerating, setIsGenerating] = useState(false)
+
+  // Handle image/video upload
+  const handleImageUploaded = (file) => {
+    setImageFile(file)
+  }
+
+  const handleImageRemoved = () => {
+    setImageFile(null)
+  }
+
+  // Handle audio upload
+  const handleAudioUploaded = (index, file) => {
+    const newAudioFiles = [...audioFiles]
+    newAudioFiles[index] = { ...newAudioFiles[index], file }
+    setAudioFiles(newAudioFiles)
+  }
+
+  const handleAudioRemoved = (index) => {
+    const newAudioFiles = [...audioFiles]
+    newAudioFiles[index] = { ...newAudioFiles[index], file: null }
+    setAudioFiles(newAudioFiles)
+  }
+
+  // Add/remove audio tracks for multi-person
+  const addAudioTrack = () => {
+    const newId = Math.max(...audioFiles.map((a) => a.id)) + 1
+    setAudioFiles([...audioFiles, { id: newId, file: null }])
+  }
+
+  const removeAudioTrack = (index) => {
+    if (audioFiles.length > 1) {
+      const newAudioFiles = audioFiles.filter((_, i) => i !== index)
+      setAudioFiles(newAudioFiles)
+    }
+  }
+
+  // Update parameter
+  const updateParam = (key, value) => {
+    setParams((prev) => ({ ...prev, [key]: value }))
+  }
+
+  // Get accept types for dropzone
+  const getImageAccept = () => {
+    if (inputType === 'i2v') {
+      return { 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }
+    }
+    return { 'video/*': ['.mp4', '.mov', '.avi', '.webm'] }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Input Type Toggle */}
+      <div className="flex gap-2 p-1 bg-white/5 rounded-xl w-fit">
+        <button
+          onClick={() => setInputType('i2v')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            inputType === 'i2v'
+              ? 'bg-white/10 text-white'
+              : 'text-text-secondary hover:text-white'
+          }`}
+        >
+          Image to Video (I2V)
+        </button>
+        <button
+          onClick={() => setInputType('v2v')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            inputType === 'v2v'
+              ? 'bg-white/10 text-white'
+              : 'text-text-secondary hover:text-white'
+          }`}
+        >
+          Video to Video (V2V)
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left Column: Inputs */}
+        <div className="space-y-6">
+          {/* Image/Video Input */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <h3 className="text-lg font-medium mb-4">
+              {inputType === 'i2v' ? 'Source Image' : 'Source Video'}
+            </h3>
+            <FileDropzone
+              accept={getImageAccept()}
+              label={inputType === 'i2v' ? 'Drop image here' : 'Drop video here'}
+              hint="PNG, JPG, WEBP supported"
+              fileType={inputType === 'i2v' ? 'image' : 'video'}
+              onFileUploaded={handleImageUploaded}
+              onFileRemoved={handleImageRemoved}
+              uploadedFile={imageFile}
+            />
+          </div>
+
+          {/* Audio Input(s) */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-medium">Audio Track(s)</h3>
+              <button
+                onClick={addAudioTrack}
+                className="flex items-center gap-1 text-xs text-accent-primary hover:text-accent-secondary transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                Add Person
+              </button>
+            </div>
+            <div className="space-y-4">
+              {audioFiles.map((audio, index) => (
+                <div key={audio.id} className="relative">
+                  {audioFiles.length > 1 && (
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm text-text-secondary">
+                        Person {index + 1}
+                      </span>
+                      <button
+                        onClick={() => removeAudioTrack(index)}
+                        className="p-1 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                  <FileDropzone
+                    accept={{ 'audio/*': ['.wav', '.mp3', '.m4a', '.flac'] }}
+                    label="Drop audio here"
+                    hint="WAV, MP3, M4A supported"
+                    fileType="audio"
+                    onFileUploaded={(file) => handleAudioUploaded(index, file)}
+                    onFileRemoved={() => handleAudioRemoved(index)}
+                    uploadedFile={audio.file}
+                    className="h-32"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Prompt Input */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <h3 className="text-lg font-medium mb-4">Scene Description</h3>
+            <textarea
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder="Describe the scene... (e.g., 'A person talking in a professional setting')"
+              className="w-full h-24 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-text-primary placeholder-text-secondary resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50"
+            />
+          </div>
+        </div>
+
+        {/* Right Column: Parameters & Generate */}
+        <div className="space-y-6">
+          {/* Advanced Parameters */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <button
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              className="flex items-center justify-between w-full"
+            >
+              <h3 className="text-lg font-medium">Advanced Parameters</h3>
+              {showAdvanced ? (
+                <ChevronUp className="w-5 h-5 text-text-secondary" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-text-secondary" />
+              )}
+            </button>
+
+            {showAdvanced && (
+              <div className="mt-6 space-y-6">
+                {/* Sample Steps */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Sample Steps
+                    </label>
+                    <span className="text-sm text-text-primary">
+                      {params.sampleSteps}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="4"
+                    max="50"
+                    value={params.sampleSteps}
+                    onChange={(e) =>
+                      updateParam('sampleSteps', parseInt(e.target.value))
+                    }
+                    className="w-full accent-indigo-500"
+                  />
+                </div>
+
+                {/* Motion Frame */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Motion Frame
+                    </label>
+                    <span className="text-sm text-text-primary">
+                      {params.motionFrame}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="20"
+                    value={params.motionFrame}
+                    onChange={(e) =>
+                      updateParam('motionFrame', parseInt(e.target.value))
+                    }
+                    className="w-full accent-indigo-500"
+                  />
+                </div>
+
+                {/* Text Guide Scale */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Text Guide Scale
+                    </label>
+                    <span className="text-sm text-text-primary">
+                      {params.textGuideScale.toFixed(1)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1.0"
+                    max="10.0"
+                    step="0.1"
+                    value={params.textGuideScale}
+                    onChange={(e) =>
+                      updateParam('textGuideScale', parseFloat(e.target.value))
+                    }
+                    className="w-full accent-indigo-500"
+                  />
+                </div>
+
+                {/* Audio Guide Scale */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Audio Guide Scale
+                    </label>
+                    <span className="text-sm text-text-primary">
+                      {params.audioGuideScale.toFixed(1)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1.0"
+                    max="10.0"
+                    step="0.1"
+                    value={params.audioGuideScale}
+                    onChange={(e) =>
+                      updateParam('audioGuideScale', parseFloat(e.target.value))
+                    }
+                    className="w-full accent-indigo-500"
+                  />
+                </div>
+
+                {/* Max Frames */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Max Frames
+                    </label>
+                    <span className="text-sm text-text-primary">
+                      {params.maxFrames}
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    min="100"
+                    max="5000"
+                    value={params.maxFrames}
+                    onChange={(e) =>
+                      updateParam('maxFrames', parseInt(e.target.value) || 1000)
+                    }
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  />
+                </div>
+
+                {/* Seed */}
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <label className="text-sm text-text-secondary">
+                      Seed (optional)
+                    </label>
+                  </div>
+                  <input
+                    type="number"
+                    placeholder="Random"
+                    value={params.seed}
+                    onChange={(e) => updateParam('seed', e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  />
+                </div>
+
+                {/* Low VRAM Mode */}
+                <div className="flex items-center justify-between">
+                  <label className="text-sm text-text-secondary">
+                    Low VRAM Mode (Recommended)
+                  </label>
+                  <button
+                    onClick={() => updateParam('lowVram', !params.lowVram)}
+                    className={`w-12 h-6 rounded-full transition-colors ${
+                      params.lowVram ? 'bg-indigo-500' : 'bg-white/10'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                        params.lowVram ? 'translate-x-6' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Resolution Warning */}
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+            <p className="text-sm text-amber-400">
+              <strong>Note:</strong> Generation runs at 480p for RTX 3080 stability.
+              Use Post-Process tab to upscale to 720p/1080p after generation.
+            </p>
+          </div>
+
+          {/* Generate Button */}
+          <button
+            disabled={!imageFile || audioFiles.every((a) => !a.file) || isGenerating}
+            className={`w-full py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
+              !imageFile || audioFiles.every((a) => !a.file)
+                ? 'bg-white/10 text-text-secondary cursor-not-allowed'
+                : 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-600 hover:to-violet-600 hover:scale-[1.02]'
+            }`}
+          >
+            <Sparkles className="w-5 h-5" />
+            {isGenerating ? 'Generating...' : 'Generate 480p Video'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
