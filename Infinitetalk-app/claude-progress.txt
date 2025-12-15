@@ -1,3 +1,44 @@
+=== SESSION 4 - 2025-12-14 ===
+
+ACCOMPLISHMENTS:
+- Verified I2V generation end-to-end through browser automation
+- Fixed HistoryTab to fetch real data from API instead of hardcoded samples
+- Updated HistoryTab delete function to call API
+- Added test endpoint to backend for E2E testing (test/upload-existing)
+
+TESTS VERIFIED:
+26. I2V generation creates video from image and audio - PASS
+    - Upload image via dropzone (programmatic file input)
+    - Upload audio via dropzone
+    - Enter prompt "A person talking"
+    - Click Generate 480p Video
+    - Progress bar with SSE updates
+    - "Generation Complete!" message with video player
+    - Download Video and Clear buttons work
+    - Output appears in History tab (real API data now)
+
+FIXES THIS SESSION:
+- HistoryTab now fetches from /api/outputs instead of showing hardcoded data
+- HistoryTab delete calls /api/outputs/{id} DELETE endpoint
+
+COMMITS THIS SESSION:
+- (pending commit)
+
+NEXT SESSION PRIORITIES:
+1. Test #27: V2V generation creates video from video and audio
+2. Test #28: Generation with LoRA uses 8-step acceleration
+3. Test #29: Multi-person generation with multiple audio tracks
+4. Test #30: Generation progress is displayed via SSE
+5. Test #31: Generation can be cancelled while running
+6. Continue with Post-Process tab tests
+
+STARTUP COMMANDS:
+  Backend: cd Infinitetalk-app && python main.py
+  Frontend: cd Infinitetalk-app/frontend && npm run dev
+  (Backend runs on port 8001, frontend on 5173)
+
+COMPLETION: 47/176 tests passing (26.7%)
+
 === SESSION 3 - 2025-12-14 ===
 
 ACCOMPLISHMENTS:
@@ -96,4 +137,3 @@ COMMITS THIS SESSION:
 - 41159c4: Add package-lock.json for reproducible builds
 
 COMPLETION: 12/176 tests passing (6.8%)
-

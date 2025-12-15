@@ -165,6 +165,52 @@ async def upload_file(file: UploadFile = File(...)):
         "url": f"/api/files/{safe_filename}"
     }
 
+@app.post("/api/test/upload-existing")
+async def test_upload_existing(source_path: str = None, file_type: str = "image"):
+    """
+    Test endpoint: Copy an existing file from inputs/ to uploads/ for testing.
+    This allows E2E tests to work without actual file uploads.
+    """
+    base_dir = Path(__file__).parent
+    inputs_dir = base_dir / "inputs"
+    uploads_dir = get_uploads_dir()
+
+    # Default test files
+    if source_path is None:
+        if file_type == "image":
+            source_path = "test_portrait.png"
+        elif file_type == "audio":
+            source_path = "test_audio.wav"
+        elif file_type == "video":
+            source_path = "test_video.mp4"
+
+    # Find source file
+    source_file = inputs_dir / source_path
+    if not source_file.exists():
+        raise HTTPException(status_code=404, detail=f"Source file not found: {source_path}")
+
+    # Generate unique filename
+    ext = source_file.suffix.lower()
+    unique_id = str(uuid.uuid4())[:8]
+    safe_filename = f"{unique_id}_{source_file.stem}{ext}"
+
+    # Copy file
+    dest_path = uploads_dir / safe_filename
+    shutil.copy(source_file, dest_path)
+
+    # Determine file type
+    detected_type = get_file_type(source_file.name)
+
+    return {
+        "success": True,
+        "filename": safe_filename,
+        "original_filename": source_file.name,
+        "file_type": detected_type,
+        "file_path": str(dest_path),
+        "file_size": dest_path.stat().st_size,
+        "url": f"/api/files/{safe_filename}"
+    }
+
 @app.get("/api/files/{filename}")
 async def get_file(filename: str):
     """Serve an uploaded file."""

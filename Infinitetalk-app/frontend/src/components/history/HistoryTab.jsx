@@ -39,45 +39,44 @@ export default function HistoryTab() {
   // Delete confirmation
   const [deleteConfirm, setDeleteConfirm] = useState(null)
 
-  // Sample outputs data (in real app, this would come from API)
-  const [outputs, setOutputs] = useState([
-    {
-      id: 1,
-      name: 'output_2024_01_15_143022.mp4',
-      type: 'generate',
-      resolution: '480p',
-      fps: 24,
-      duration: '00:30',
-      size: '12.5 MB',
-      thumbnail: '/api/outputs/thumb_1.jpg',
-      path: '/outputs/output_2024_01_15_143022.mp4',
-      createdAt: new Date('2024-01-15T14:30:22'),
-    },
-    {
-      id: 2,
-      name: 'output_2024_01_15_152134_720p.mp4',
-      type: 'pipeline',
-      resolution: '720p',
-      fps: 48,
-      duration: '00:30',
-      size: '45.2 MB',
-      thumbnail: '/api/outputs/thumb_2.jpg',
-      path: '/outputs/output_2024_01_15_152134_720p.mp4',
-      createdAt: new Date('2024-01-15T15:21:34'),
-    },
-    {
-      id: 3,
-      name: 'interp_2024_01_15_160045.mp4',
-      type: 'interpolate',
-      resolution: '480p',
-      fps: 48,
-      duration: '00:45',
-      size: '28.3 MB',
-      thumbnail: '/api/outputs/thumb_3.jpg',
-      path: '/outputs/interp_2024_01_15_160045.mp4',
-      createdAt: new Date('2024-01-15T16:00:45'),
-    },
-  ])
+  // Loading state
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Outputs data from API
+  const [outputs, setOutputs] = useState([])
+
+  // Fetch outputs from API on mount
+  useEffect(() => {
+    const fetchOutputs = async () => {
+      try {
+        setIsLoading(true)
+        const response = await fetch('/api/outputs')
+        if (response.ok) {
+          const data = await response.json()
+          // Transform API response to component format
+          const transformedOutputs = data.outputs.map((output) => ({
+            id: output.id,
+            name: output.name,
+            type: output.type || 'generate',
+            resolution: output.resolution,
+            fps: output.fps,
+            duration: output.duration,
+            size: output.size,
+            thumbnail: null,
+            path: `/api${output.path}`,
+            createdAt: new Date(output.created_at),
+          }))
+          setOutputs(transformedOutputs)
+        }
+      } catch (err) {
+        console.error('Failed to fetch outputs:', err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchOutputs()
+  }, [])
 
   // Filter outputs
   const filteredOutputs = outputs
@@ -115,9 +114,14 @@ export default function HistoryTab() {
     setDeleteConfirm(output)
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (deleteConfirm) {
-      setOutputs(outputs.filter((o) => o.id !== deleteConfirm.id))
+      try {
+        await fetch(`/api/outputs/${deleteConfirm.id}`, { method: 'DELETE' })
+        setOutputs(outputs.filter((o) => o.id !== deleteConfirm.id))
+      } catch (err) {
+        console.error('Failed to delete output:', err)
+      }
       setDeleteConfirm(null)
     }
   }
