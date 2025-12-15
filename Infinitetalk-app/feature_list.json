@@ -429,7 +429,7 @@
       "Step 4: Verify progress bar animates smoothly",
       "Step 5: Verify progress updates at regular intervals"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -455,7 +455,7 @@
       "Step 5: Verify audio is synchronized",
       "Step 6: Verify player controls work (pause, seek, volume)"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
