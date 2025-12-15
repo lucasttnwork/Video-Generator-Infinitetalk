@@ -123,7 +123,7 @@
       "Step 4: Verify text is displayed in the field",
       "Step 5: Verify placeholder text disappears when typing"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -137,7 +137,7 @@
       "Step 6: Click I2V mode toggle",
       "Step 7: Verify I2V mode is now active again"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -152,7 +152,7 @@
       "Step 7: Drag slider to maximum value (50)",
       "Step 8: Verify displayed value updates to 50"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -167,7 +167,7 @@
       "Step 7: Drag slider to maximum value (20)",
       "Step 8: Verify displayed value updates to 20"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -182,7 +182,7 @@
       "Step 7: Drag slider to maximum value (10.0)",
       "Step 8: Verify displayed value updates"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -197,7 +197,7 @@
       "Step 7: Drag slider to maximum value (10.0)",
       "Step 8: Verify displayed value updates"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -210,7 +210,7 @@
       "Step 5: Clear the input and enter 500",
       "Step 6: Verify value is accepted and displayed"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -225,7 +225,7 @@
       "Step 7: Click to check again",
       "Step 8: Verify checkbox is checked"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -238,7 +238,7 @@
       "Step 5: Enter a numeric seed value (12345)",
       "Step 6: Verify value is accepted"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
