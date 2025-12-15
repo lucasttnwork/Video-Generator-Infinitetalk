@@ -41,6 +41,13 @@ FIXES THIS SESSION:
 COMMITS THIS SESSION:
 - 4755885: Verify I2V generation test and fix HistoryTab API integration
 - ca62320: Mark V2V generation test #27 as passing
+- 278dfb1: Mark SSE progress and video player tests as passing
+
+UI VERIFIED (all tabs functional):
+- Generate tab: I2V/V2V modes, file upload, LoRA config, acceleration options
+- Post-Process tab: RIFE interpolation, Real-ESRGAN upscale toggles
+- Pipeline tab: Full pipeline with step visualization, target FPS/resolution
+- History tab: Grid/list view, filters, search, delete, use as input
 
 NEXT SESSION PRIORITIES:
 1. Test #28: Generation with LoRA uses 8-step acceleration
