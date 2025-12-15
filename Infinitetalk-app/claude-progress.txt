@@ -33,10 +33,24 @@ NOTES:
 - Old uvicorn processes may still be running on port 8000
 - Frontend proxy updated to point to port 8001
 
-NEXT STEPS:
-- Tests 4-8: File upload tests (dropzone UI ready, needs actual file upload testing)
-- Tests 18+: Mode selector, LoRA config, etc.
-- Continue implementing more Generate tab features
+NEXT SESSION PRIORITIES:
+1. Tests 4-8: File upload tests - Backend API works, frontend UI implemented
+   - Test by creating real image/audio files and testing via drag-drop or click
+2. Test 18: Mode selector (streaming/clip) - Need to add to UI
+3. Tests 19-22: LoRA configuration section - Need to implement
+4. Tests 23-24: TeaCache/FP8 acceleration - Need to implement
+5. Continue with Post-Process and Pipeline tabs
+
+STARTUP COMMANDS:
+  Backend: cd Infinitetalk-app && python run_server.py
+  Frontend: cd Infinitetalk-app/frontend && npm run dev
+  (Backend runs on port 8001, frontend on 5173)
+
+COMMITS THIS SESSION:
+- 50b09e8: Auto-save: recovered uncommitted work from interrupted session
+- 425670c: Implement file upload and Generate tab UI
+- 82124f7: Mark 12 tests as passing - Generate tab UI verified
+- 41159c4: Add package-lock.json for reproducible builds
 
 COMPLETION: 12/176 tests passing (6.8%)
 
