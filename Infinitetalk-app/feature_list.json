@@ -253,7 +253,7 @@
       "Step 7: Click streaming mode",
       "Step 8: Verify streaming mode is now selected"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -267,7 +267,7 @@
       "Step 6: Click to collapse LoRA section",
       "Step 7: Verify LoRA options are hidden"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -282,7 +282,7 @@
       "Step 7: Uncheck Enable LoRA checkbox",
       "Step 8: Verify parameters revert to defaults"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -298,7 +298,7 @@
       "Step 8: Drag slider to maximum (1.5)",
       "Step 9: Verify displayed value updates"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -311,7 +311,7 @@
       "Step 5: Click to enable TeaCache",
       "Step 6: Verify checkbox is now checked"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -324,7 +324,7 @@
       "Step 5: Click to enable FP8 Quantization",
       "Step 6: Verify checkbox is now checked"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -337,7 +337,7 @@
       "Step 5: Upload an audio file",
       "Step 6: Verify Generate button is now enabled"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",

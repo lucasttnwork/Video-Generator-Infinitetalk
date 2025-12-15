@@ -18,7 +18,9 @@ export default function GenerateTab() {
 
   // Advanced parameters
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [showLoRA, setShowLoRA] = useState(false)
   const [params, setParams] = useState({
+    mode: 'streaming', // 'streaming' or 'clip'
     sampleSteps: 40,
     motionFrame: 9,
     textGuideScale: 5.0,
@@ -26,6 +28,13 @@ export default function GenerateTab() {
     maxFrames: 1000,
     lowVram: true,
     seed: '',
+    // LoRA settings
+    loraEnabled: false,
+    loraPath: '',
+    loraScale: 1.0,
+    // Acceleration options
+    teaCache: false,
+    fp8: false,
   })
 
   // Generation state
@@ -69,6 +78,29 @@ export default function GenerateTab() {
   // Update parameter
   const updateParam = (key, value) => {
     setParams((prev) => ({ ...prev, [key]: value }))
+  }
+
+  // Toggle LoRA and auto-adjust parameters
+  const toggleLoRA = (enabled) => {
+    if (enabled) {
+      // When LoRA is enabled, auto-adjust parameters for 8-step generation
+      setParams((prev) => ({
+        ...prev,
+        loraEnabled: true,
+        sampleSteps: 8,
+        textGuideScale: 1.0,
+        audioGuideScale: 2.0,
+      }))
+    } else {
+      // When LoRA is disabled, restore default parameters
+      setParams((prev) => ({
+        ...prev,
+        loraEnabled: false,
+        sampleSteps: 40,
+        textGuideScale: 5.0,
+        audioGuideScale: 4.0,
+      }))
+    }
   }
 
   // Get accept types for dropzone
@@ -197,6 +229,38 @@ export default function GenerateTab() {
 
             {showAdvanced && (
               <div className="mt-6 space-y-6">
+                {/* Mode Selector */}
+                <div>
+                  <label className="text-sm text-text-secondary mb-2 block">
+                    Generation Mode
+                  </label>
+                  <div className="flex gap-2 p-1 bg-white/5 rounded-lg">
+                    <button
+                      onClick={() => updateParam('mode', 'streaming')}
+                      className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all ${
+                        params.mode === 'streaming'
+                          ? 'bg-white/10 text-white'
+                          : 'text-text-secondary hover:text-white'
+                      }`}
+                    >
+                      Streaming
+                    </button>
+                    <button
+                      onClick={() => updateParam('mode', 'clip')}
+                      className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all ${
+                        params.mode === 'clip'
+                          ? 'bg-white/10 text-white'
+                          : 'text-text-secondary hover:text-white'
+                      }`}
+                    >
+                      Clip
+                    </button>
+                  </div>
+                  <p className="text-xs text-text-secondary mt-1">
+                    {params.mode === 'streaming' ? 'Best for long videos' : 'Best for short clips'}
+                  </p>
+                </div>
+
                 {/* Sample Steps */}
                 <div>
                   <div className="flex justify-between mb-2">
@@ -345,6 +409,151 @@ export default function GenerateTab() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* LoRA Configuration */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <button
+              onClick={() => setShowLoRA(!showLoRA)}
+              className="flex items-center justify-between w-full"
+            >
+              <h3 className="text-lg font-medium">LoRA Configuration</h3>
+              {showLoRA ? (
+                <ChevronUp className="w-5 h-5 text-text-secondary" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-text-secondary" />
+              )}
+            </button>
+
+            {showLoRA && (
+              <div className="mt-6 space-y-4">
+                {/* Enable LoRA */}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="text-sm text-text-primary">
+                      Enable LoRA
+                    </label>
+                    <p className="text-xs text-text-secondary mt-0.5">
+                      Uses 8-step generation with FusionX LoRA
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => toggleLoRA(!params.loraEnabled)}
+                    className={`w-12 h-6 rounded-full transition-colors ${
+                      params.loraEnabled ? 'bg-indigo-500' : 'bg-white/10'
+                    }`}
+                  >
+                    <div
+                      className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                        params.loraEnabled ? 'translate-x-6' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {params.loraEnabled && (
+                  <>
+                    {/* LoRA Path */}
+                    <div>
+                      <label className="text-sm text-text-secondary mb-2 block">
+                        LoRA Model Path
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="./weights/lora/fusionx.safetensors"
+                        value={params.loraPath}
+                        onChange={(e) => updateParam('loraPath', e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-text-primary placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                      />
+                    </div>
+
+                    {/* LoRA Scale */}
+                    <div>
+                      <div className="flex justify-between mb-2">
+                        <label className="text-sm text-text-secondary">
+                          LoRA Scale
+                        </label>
+                        <span className="text-sm text-text-primary">
+                          {params.loraScale.toFixed(1)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0.5"
+                        max="1.5"
+                        step="0.1"
+                        value={params.loraScale}
+                        onChange={(e) =>
+                          updateParam('loraScale', parseFloat(e.target.value))
+                        }
+                        className="w-full accent-indigo-500"
+                      />
+                    </div>
+
+                    {/* Auto-adjusted notice */}
+                    <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-lg p-3">
+                      <p className="text-xs text-indigo-400">
+                        <strong>Note:</strong> Sample steps set to 8, text guide scale to 1.0, audio guide scale to 2.0 for LoRA compatibility.
+                      </p>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Acceleration Options */}
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <h3 className="text-lg font-medium mb-4">Acceleration Options</h3>
+            <div className="space-y-4">
+              {/* TeaCache */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <label className="text-sm text-text-primary">
+                    TeaCache
+                  </label>
+                  <p className="text-xs text-text-secondary mt-0.5">
+                    Speed up generation with caching
+                  </p>
+                </div>
+                <button
+                  onClick={() => updateParam('teaCache', !params.teaCache)}
+                  className={`w-12 h-6 rounded-full transition-colors ${
+                    params.teaCache ? 'bg-indigo-500' : 'bg-white/10'
+                  }`}
+                >
+                  <div
+                    className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                      params.teaCache ? 'translate-x-6' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* FP8 Quantization */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <label className="text-sm text-text-primary">
+                    FP8 Quantization
+                  </label>
+                  <p className="text-xs text-text-secondary mt-0.5">
+                    Reduce memory usage with 8-bit precision
+                  </p>
+                </div>
+                <button
+                  onClick={() => updateParam('fp8', !params.fp8)}
+                  className={`w-12 h-6 rounded-full transition-colors ${
+                    params.fp8 ? 'bg-indigo-500' : 'bg-white/10'
+                  }`}
+                >
+                  <div
+                    className={`w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                      params.fp8 ? 'translate-x-6' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Resolution Warning */}
