@@ -326,6 +326,411 @@ async def clean_cache():
     return {"success": True, "deleted_files": deleted_count}
 
 
+# =============================================================================
+# Generation API
+# =============================================================================
+
+import asyncio
+import time
+from typing import Optional, Dict, Any, List
+from pydantic import BaseModel
+from fastapi.responses import StreamingResponse
+
+# Store active jobs
+active_jobs: Dict[str, Dict[str, Any]] = {}
+
+class GenerationRequest(BaseModel):
+    """Request model for video generation."""
+    input_type: str = "i2v"  # "i2v" or "v2v"
+    source_file: str  # Path to uploaded image/video
+    audio_files: List[str]  # List of paths to audio files (person1, person2, etc.)
+    prompt: str = "A person talking"
+
+    # Generation parameters
+    mode: str = "streaming"  # "streaming" or "clip"
+    sample_steps: int = 40
+    motion_frame: int = 9
+    text_guide_scale: float = 5.0
+    audio_guide_scale: float = 4.0
+    max_frames: int = 1000
+    low_vram: bool = True
+    seed: Optional[int] = None
+
+    # LoRA settings
+    lora_enabled: bool = False
+    lora_path: Optional[str] = None
+    lora_scale: float = 1.0
+
+    # Acceleration options
+    tea_cache: bool = False
+    fp8: bool = False
+
+
+def create_input_json(job_id: str, request: GenerationRequest) -> Path:
+    """Create input JSON file for InfiniteTalk."""
+    work_dir = Path(config["paths"]["work_dir"]) / job_id
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    # Build cond_audio dict
+    cond_audio = {}
+    for i, audio_path in enumerate(request.audio_files):
+        cond_audio[f"person{i+1}"] = str(Path(audio_path).absolute())
+
+    input_data = {
+        "prompt": request.prompt,
+        "cond_video": str(Path(request.source_file).absolute()),
+        "cond_audio": cond_audio
+    }
+
+    input_json_path = work_dir / "input.json"
+    with open(input_json_path, "w") as f:
+        json_lib.dump(input_data, f, indent=2)
+
+    return input_json_path
+
+
+async def run_generation_mock(job_id: str, request: GenerationRequest):
+    """Mock generation that simulates progress for testing."""
+    job = active_jobs[job_id]
+    job["status"] = "running"
+    job["started_at"] = datetime.now().isoformat()
+
+    try:
+        # Simulate generation progress over 10 seconds
+        total_steps = request.sample_steps
+        for step in range(total_steps + 1):
+            if job.get("cancelled"):
+                job["status"] = "cancelled"
+                job["error"] = "Job cancelled by user"
+                return
+
+            progress = int((step / total_steps) * 100)
+            job["progress"] = progress
+            job["current_step"] = step
+            job["message"] = f"Generating... Step {step}/{total_steps}"
+
+            # Simulate step time
+            await asyncio.sleep(0.25)
+
+        # Create mock output video by copying a frame from a sample
+        # In real implementation, this would be the InfiniteTalk output
+        outputs_dir = Path(config["paths"]["outputs_dir"])
+        output_filename = f"generated_{job_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
+        output_path = outputs_dir / output_filename
+
+        # For mock, we'll create a placeholder - in reality InfiniteTalk creates this
+        # Check if we can create a real test video with ffmpeg
+        try:
+            source_path = Path(request.source_file)
+            if source_path.exists() and source_path.suffix.lower() in SUPPORTED_IMAGES:
+                # Create a test video from the image
+                subprocess.run([
+                    "ffmpeg", "-y",
+                    "-loop", "1", "-i", str(source_path),
+                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                    "-t", "3",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-vf", "scale=854:480",
+                    "-shortest",
+                    str(output_path)
+                ], check=True, capture_output=True)
+            else:
+                # Create a black test video
+                subprocess.run([
+                    "ffmpeg", "-y",
+                    "-f", "lavfi", "-i", "color=c=black:s=854x480:d=3",
+                    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+                    "-t", "3",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    "-shortest",
+                    str(output_path)
+                ], check=True, capture_output=True)
+        except Exception as e:
+            # If ffmpeg fails, create an empty file as placeholder
+            output_path.touch()
+
+        job["status"] = "completed"
+        job["progress"] = 100
+        job["output_path"] = str(output_path)
+        job["output_url"] = f"/outputs/{output_filename}"
+        job["completed_at"] = datetime.now().isoformat()
+        job["message"] = "Generation complete!"
+
+    except Exception as e:
+        job["status"] = "failed"
+        job["error"] = str(e)
+        job["message"] = f"Generation failed: {str(e)}"
+
+
+async def run_generation_real(job_id: str, request: GenerationRequest):
+    """Real generation using InfiniteTalk subprocess."""
+    job = active_jobs[job_id]
+    job["status"] = "running"
+    job["started_at"] = datetime.now().isoformat()
+
+    try:
+        # Create input JSON
+        input_json_path = create_input_json(job_id, request)
+
+        # Build command
+        vendor_dir = Path(config["paths"]["vendor_dir"])
+        script_path = vendor_dir / "generate_infinitetalk.py"
+
+        if not script_path.exists():
+            # Fall back to mock if script doesn't exist
+            await run_generation_mock(job_id, request)
+            return
+
+        # Determine output path
+        outputs_dir = Path(config["paths"]["outputs_dir"])
+        output_filename = f"generated_{job_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.mp4"
+        output_path = outputs_dir / output_filename
+
+        cmd = [
+            sys.executable, str(script_path),
+            "--ckpt_dir", config["paths"]["ckpt_dir"],
+            "--wav2vec_dir", config["paths"]["wav2vec_dir"],
+            "--infinitetalk_dir", config["paths"]["infinitetalk_dir"],
+            "--input_json", str(input_json_path),
+            "--output_path", str(output_path),
+            "--size", config["generation"]["size"],
+            "--mode", request.mode,
+            "--sample_steps", str(request.sample_steps),
+            "--motion_frame", str(request.motion_frame),
+            "--sample_text_guide_scale", str(request.text_guide_scale),
+            "--sample_audio_guide_scale", str(request.audio_guide_scale),
+            "--max_frame_num", str(request.max_frames),
+        ]
+
+        if request.low_vram:
+            cmd.extend(["--num_persistent_param_in_dit", "0"])
+
+        if request.seed is not None:
+            cmd.extend(["--seed", str(request.seed)])
+
+        if request.lora_enabled and request.lora_path:
+            cmd.extend(["--lora_dir", request.lora_path])
+            cmd.extend(["--lora_scale", str(request.lora_scale)])
+
+        if request.tea_cache:
+            cmd.append("--use_teacache")
+
+        if request.fp8:
+            cmd.extend(["--quant", "fp8"])
+
+        # Run subprocess
+        process = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+
+        job["process"] = process
+
+        # Read output and update progress
+        while True:
+            if job.get("cancelled"):
+                process.terminate()
+                job["status"] = "cancelled"
+                job["error"] = "Job cancelled by user"
+                return
+
+            line = await process.stdout.readline()
+            if not line:
+                break
+
+            line_text = line.decode().strip()
+            job["log_lines"].append(line_text)
+
+            # Parse progress from output (InfiniteTalk outputs progress)
+            if "step" in line_text.lower() or "%" in line_text:
+                job["message"] = line_text
+
+        await process.wait()
+
+        if process.returncode == 0 and output_path.exists():
+            job["status"] = "completed"
+            job["progress"] = 100
+            job["output_path"] = str(output_path)
+            job["output_url"] = f"/outputs/{output_filename}"
+            job["completed_at"] = datetime.now().isoformat()
+            job["message"] = "Generation complete!"
+        else:
+            stderr = await process.stderr.read()
+            job["status"] = "failed"
+            job["error"] = stderr.decode() if stderr else "Generation failed"
+            job["message"] = "Generation failed"
+
+    except Exception as e:
+        job["status"] = "failed"
+        job["error"] = str(e)
+        job["message"] = f"Generation failed: {str(e)}"
+
+
+@app.post("/api/generate")
+async def start_generation(request: GenerationRequest):
+    """Start a new video generation job."""
+    # Validate source file exists
+    source_path = Path(request.source_file)
+    if not source_path.exists():
+        # Check in uploads directory
+        uploads_dir = get_uploads_dir()
+        source_path = uploads_dir / request.source_file
+        if not source_path.exists():
+            raise HTTPException(status_code=400, detail=f"Source file not found: {request.source_file}")
+        request.source_file = str(source_path)
+
+    # Validate audio files exist
+    validated_audio = []
+    for audio_path in request.audio_files:
+        audio_p = Path(audio_path)
+        if not audio_p.exists():
+            uploads_dir = get_uploads_dir()
+            audio_p = uploads_dir / audio_path
+            if not audio_p.exists():
+                raise HTTPException(status_code=400, detail=f"Audio file not found: {audio_path}")
+        validated_audio.append(str(audio_p))
+    request.audio_files = validated_audio
+
+    # Create job
+    job_id = str(uuid.uuid4())[:8]
+    job = {
+        "id": job_id,
+        "status": "pending",
+        "progress": 0,
+        "current_step": 0,
+        "message": "Starting generation...",
+        "created_at": datetime.now().isoformat(),
+        "started_at": None,
+        "completed_at": None,
+        "output_path": None,
+        "output_url": None,
+        "error": None,
+        "log_lines": [],
+        "request": request.model_dump(),
+    }
+    active_jobs[job_id] = job
+
+    # Check if InfiniteTalk is available
+    vendor_dir = Path(config["paths"]["vendor_dir"])
+    script_exists = (vendor_dir / "generate_infinitetalk.py").exists()
+
+    # Start generation in background
+    if script_exists:
+        asyncio.create_task(run_generation_real(job_id, request))
+    else:
+        # Use mock generation for testing
+        asyncio.create_task(run_generation_mock(job_id, request))
+
+    return {
+        "success": True,
+        "job_id": job_id,
+        "message": "Generation started",
+        "mock_mode": not script_exists
+    }
+
+
+@app.get("/api/generate/{job_id}/status")
+async def get_generation_status(job_id: str):
+    """Get the status of a generation job."""
+    if job_id not in active_jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    job = active_jobs[job_id]
+    return {
+        "id": job["id"],
+        "status": job["status"],
+        "progress": job["progress"],
+        "current_step": job["current_step"],
+        "message": job["message"],
+        "created_at": job["created_at"],
+        "started_at": job["started_at"],
+        "completed_at": job["completed_at"],
+        "output_url": job["output_url"],
+        "error": job["error"],
+    }
+
+
+@app.get("/api/generate/{job_id}/stream")
+async def stream_generation_progress(job_id: str):
+    """Stream generation progress via Server-Sent Events."""
+    if job_id not in active_jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    async def event_generator():
+        while True:
+            if job_id not in active_jobs:
+                break
+
+            job = active_jobs[job_id]
+
+            data = {
+                "status": job["status"],
+                "progress": job["progress"],
+                "current_step": job["current_step"],
+                "message": job["message"],
+                "output_url": job["output_url"],
+                "error": job["error"],
+            }
+
+            yield f"data: {json_lib.dumps(data)}\n\n"
+
+            if job["status"] in ["completed", "failed", "cancelled"]:
+                break
+
+            await asyncio.sleep(0.5)
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        }
+    )
+
+
+@app.post("/api/generate/{job_id}/cancel")
+async def cancel_generation(job_id: str):
+    """Cancel a running generation job."""
+    if job_id not in active_jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    job = active_jobs[job_id]
+
+    if job["status"] not in ["pending", "running"]:
+        raise HTTPException(status_code=400, detail="Job is not running")
+
+    job["cancelled"] = True
+
+    # If there's a subprocess, terminate it
+    if "process" in job and job["process"]:
+        try:
+            job["process"].terminate()
+        except:
+            pass
+
+    return {"success": True, "message": "Cancellation requested"}
+
+
+@app.get("/api/jobs")
+async def list_jobs():
+    """List all jobs (active and completed)."""
+    jobs = []
+    for job_id, job in active_jobs.items():
+        jobs.append({
+            "id": job["id"],
+            "status": job["status"],
+            "progress": job["progress"],
+            "message": job["message"],
+            "created_at": job["created_at"],
+            "completed_at": job["completed_at"],
+            "output_url": job["output_url"],
+        })
+    return {"jobs": sorted(jobs, key=lambda x: x["created_at"], reverse=True)}
+
+
 if __name__ == "__main__":
     uvicorn.run(
         "main:app",
