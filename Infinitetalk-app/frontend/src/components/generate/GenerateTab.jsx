@@ -116,7 +116,7 @@ export default function GenerateTab() {
             <FileDropzone
               accept={getImageAccept()}
               label={inputType === 'i2v' ? 'Drop image here' : 'Drop video here'}
-              hint="PNG, JPG, WEBP supported"
+              hint={inputType === 'i2v' ? 'PNG, JPG, WEBP supported' : 'MP4, MOV, AVI, WEBM supported'}
               fileType={inputType === 'i2v' ? 'image' : 'video'}
               onFileUploaded={handleImageUploaded}
               onFileRemoved={handleImageRemoved}

@@ -53,7 +53,7 @@
       "Step 6: Verify image preview is displayed in the dropzone",
       "Step 7: Verify file is stored in the uploads directory"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -67,7 +67,7 @@
       "Step 6: Verify video preview is displayed",
       "Step 7: Verify file is stored in the uploads directory"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -81,7 +81,7 @@
       "Step 6: Verify audio file name is displayed",
       "Step 7: Verify file is stored in the uploads directory"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -94,7 +94,7 @@
       "Step 5: Verify file is uploaded successfully",
       "Step 6: Verify image preview appears"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -111,7 +111,7 @@
       "Step 9: Verify all three audio files are listed",
       "Step 10: Verify remove button works for each audio track"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
