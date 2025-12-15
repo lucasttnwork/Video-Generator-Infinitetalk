@@ -231,6 +231,101 @@ async def delete_file(filename: str):
     return {"success": True, "message": f"File {filename} deleted"}
 
 
+# Outputs API
+import subprocess
+import json as json_lib
+from datetime import datetime
+
+def get_outputs_dir():
+    return Path(config["paths"]["outputs_dir"])
+
+def get_video_info(video_path):
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-print_format", "json",
+             "-show_format", "-show_streams", str(video_path)],
+            capture_output=True, text=True, timeout=10
+        )
+        if result.returncode == 0:
+            data = json_lib.loads(result.stdout)
+            video_stream = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), {})
+            format_info = data.get("format", {})
+            width = video_stream.get("width", 0)
+            height = video_stream.get("height", 0)
+            fps_str = video_stream.get("r_frame_rate", "24/1")
+            fps_parts = fps_str.split("/")
+            fps = int(fps_parts[0]) // int(fps_parts[1]) if len(fps_parts) == 2 and int(fps_parts[1]) > 0 else 24
+            duration = float(format_info.get("duration", 0))
+            resolution = "1080p" if height >= 1080 else "720p" if height >= 720 else "480p"
+            return {"width": width, "height": height, "fps": fps, "duration": duration, "resolution": resolution}
+    except Exception:
+        pass
+    return {"width": 0, "height": 0, "fps": 24, "duration": 0, "resolution": "unknown"}
+
+@app.get("/api/outputs")
+async def list_outputs():
+    outputs_dir = get_outputs_dir()
+    outputs = []
+    if outputs_dir.exists():
+        for file_path in sorted(outputs_dir.iterdir(), key=lambda x: x.stat().st_mtime, reverse=True):
+            if file_path.is_file() and file_path.suffix.lower() in SUPPORTED_VIDEOS:
+                stat = file_path.stat()
+                video_info = get_video_info(file_path)
+                duration_secs = int(video_info["duration"])
+                outputs.append({
+                    "id": file_path.stem, "name": file_path.name,
+                    "path": f"/outputs/{file_path.name}",
+                    "resolution": video_info["resolution"], "fps": video_info["fps"],
+                    "duration": f"{duration_secs // 60:02d}:{duration_secs % 60:02d}",
+                    "size": f"{stat.st_size / (1024*1024):.1f} MB",
+                    "created_at": datetime.fromtimestamp(stat.st_mtime).isoformat(),
+                    "type": "generate"
+                })
+    return {"outputs": outputs}
+
+@app.get("/api/outputs/{output_id}")
+async def get_output(output_id: str):
+    outputs_dir = get_outputs_dir()
+    for file_path in outputs_dir.iterdir():
+        if file_path.stem == output_id and file_path.suffix.lower() in SUPPORTED_VIDEOS:
+            stat = file_path.stat()
+            video_info = get_video_info(file_path)
+            duration_secs = int(video_info["duration"])
+            return {
+                "id": output_id, "name": file_path.name,
+                "path": f"/outputs/{file_path.name}",
+                "resolution": video_info["resolution"],
+                "width": video_info["width"], "height": video_info["height"],
+                "fps": video_info["fps"],
+                "duration": f"{duration_secs // 60:02d}:{duration_secs % 60:02d}",
+                "size": f"{stat.st_size / (1024*1024):.1f} MB",
+                "created_at": datetime.fromtimestamp(stat.st_mtime).isoformat()
+            }
+    raise HTTPException(status_code=404, detail="Output not found")
+
+@app.delete("/api/outputs/{output_id}")
+async def delete_output(output_id: str):
+    outputs_dir = get_outputs_dir()
+    for file_path in outputs_dir.iterdir():
+        if file_path.stem == output_id and file_path.suffix.lower() in SUPPORTED_VIDEOS:
+            file_path.unlink()
+            return {"success": True}
+    raise HTTPException(status_code=404, detail="Output not found")
+
+@app.post("/api/cache/clean")
+async def clean_cache():
+    work_dir = Path(config["paths"]["work_dir"])
+    deleted_count = 0
+    if work_dir.exists():
+        for file_path in work_dir.rglob("*"):
+            if file_path.is_file():
+                try:
+                    file_path.unlink()
+                    deleted_count += 1
+                except: pass
+    return {"success": True, "deleted_files": deleted_count}
+
+
 if __name__ == "__main__":
     uvicorn.run(
         "main:app",

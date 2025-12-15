@@ -1092,7 +1092,7 @@
       "Step 4: Send POST /api/upload with audio file",
       "Step 5: Verify response contains file path"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -1103,7 +1103,7 @@
       "Step 3: Verify file content is returned",
       "Step 4: Verify correct content-type header"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
