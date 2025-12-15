@@ -61,12 +61,28 @@ async def health_check():
 async def check_dependencies():
     """Check if all required dependencies are available."""
     import shutil
+    import subprocess
+
+    # Check Vulkan runtime availability
+    vulkan_available = False
+    try:
+        # Try to run vulkaninfo command
+        result = subprocess.run(
+            ["vulkaninfo", "--summary"],
+            capture_output=True,
+            timeout=5
+        )
+        vulkan_available = result.returncode == 0
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        # vulkaninfo not found or timed out
+        vulkan_available = False
 
     deps = {
         "ffmpeg": shutil.which("ffmpeg") is not None,
         "ffprobe": shutil.which("ffprobe") is not None,
         "rife": Path(config["paths"]["rife_binary"]).exists(),
         "realesrgan": Path(config["paths"]["realesrgan_binary"]).exists(),
+        "vulkan": vulkan_available,
         "weights_wan": Path(config["paths"]["ckpt_dir"]).exists(),
         "weights_wav2vec": Path(config["paths"]["wav2vec_dir"]).exists(),
         "weights_infinitetalk": Path(config["paths"]["infinitetalk_dir"]).exists(),

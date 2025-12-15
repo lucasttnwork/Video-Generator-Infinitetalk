@@ -1,0 +1,6 @@
+
+=== SESSION RECOVERY NOTE (2025-12-14T21:15:58.215818) ===
+Previous session was interrupted or ended with error.
+Check for uncommitted changes with 'git status'.
+============================================
+
