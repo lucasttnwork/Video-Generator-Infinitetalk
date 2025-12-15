@@ -18,6 +18,7 @@ from claude_code_sdk import ClaudeSDKClient
 from client import create_client
 from progress import print_session_header, print_progress_summary
 from prompts import get_initializer_prompt, get_coding_prompt, copy_spec_to_project
+from process_registry import get_process_registry
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -329,6 +330,15 @@ async def run_autonomous_agent(
 
     # Create project directory
     project_dir.mkdir(parents=True, exist_ok=True)
+
+    # Initialize process registry for self-protection
+    registry = get_process_registry()
+    registry.initialize(project_dir)
+    print(f"   Process protection enabled (Agent PID: {registry.agent_pid})")
+    logger.info(
+        f"Process registry initialized - Agent PID: {registry.agent_pid}, "
+        f"Project: {project_dir}"
+    )
 
     # Check if this is a fresh start or continuation
     tests_file = project_dir / "feature_list.json"

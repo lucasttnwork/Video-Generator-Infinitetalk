@@ -240,6 +240,95 @@ Available tools:
 - puppeteer_fill - Fill form inputs
 - puppeteer_evaluate - Execute JavaScript
 
+### CRITICAL: puppeteer_evaluate Usage Patterns
+
+The `puppeteer_evaluate` tool requires specific JavaScript patterns to work correctly.
+**Failure to follow these patterns will result in undefined returns or "await is only valid" errors.**
+
+#### Rule 1: Always Use Explicit Return Statements
+
+Scripts MUST have explicit `return` statements. Expressions without `return` will be evaluated but the result will be discarded.
+
+**DON'T** (Returns undefined):
+```javascript
+puppeteer_evaluate({ script: "document.readyState" })
+puppeteer_evaluate({ script: "JSON.stringify({title: document.title})" })
+```
+
+**DO** (Returns expected value):
+```javascript
+puppeteer_evaluate({ script: "return document.readyState;" })
+puppeteer_evaluate({ script: "return JSON.stringify({title: document.title});" })
+```
+
+#### Rule 2: Wrap Async Operations in IIFE
+
+Any script using `await` MUST be wrapped in an async Immediately Invoked Function Expression (IIFE).
+
+**DON'T** (Throws "await is only valid in async functions"):
+```javascript
+puppeteer_evaluate({ script: "await page.setViewport({width: 1440});" })
+```
+
+**DO** (Works correctly):
+```javascript
+puppeteer_evaluate({
+  script: `(async () => {
+    await page.setViewport({width: 1440, height: 810});
+    return true;
+  })()`
+})
+```
+
+#### Rule 3: Return JSON-Serializable Values
+
+For complex objects, always use `JSON.stringify()` to ensure proper serialization:
+
+```javascript
+puppeteer_evaluate({
+  script: `return JSON.stringify({
+    title: document.title,
+    url: window.location.href,
+    readyState: document.readyState
+  });`
+})
+```
+
+#### Common Patterns
+
+**Simple value extraction:**
+```javascript
+puppeteer_evaluate({ script: "return document.title;" })
+puppeteer_evaluate({ script: "return window.location.href;" })
+puppeteer_evaluate({ script: "return document.readyState;" })
+```
+
+**Element existence check:**
+```javascript
+puppeteer_evaluate({
+  script: `return JSON.stringify({
+    hasLoginButton: !!document.querySelector('button.login'),
+    elementCount: document.querySelectorAll('*').length,
+    hasErrors: document.querySelectorAll('.error').length > 0
+  });`
+})
+```
+
+**Multi-field data extraction:**
+```javascript
+puppeteer_evaluate({
+  script: `return JSON.stringify({
+    title: document.title,
+    url: window.location.href,
+    hasLoginForm: !!document.querySelector('form.login'),
+    buttonCount: document.querySelectorAll('button').length,
+    bodyText: document.body.innerText.substring(0, 100)
+  });`
+})
+```
+
+**IMPORTANT: These patterns are tested and work correctly. Do NOT deviate from them.**
+
 ### IMPORTANT: Navigation Timeout Workaround
 
 If `puppeteer_navigate` times out (common with Vite HMR WebSocket connections),
@@ -281,14 +370,16 @@ The Puppeteer MCP browser opens with a small resolution by default (800x600), wh
 ```javascript
 // Use puppeteer_evaluate to set the correct viewport
 // 16:9 resolution with 1440px width (standard for Apple/professional notebooks)
+// MUST wrap async operations in async IIFE and return a value
 puppeteer_evaluate({
-  script: `
+  script: `(async () => {
     await page.setViewport({
       width: 1440,
       height: 810,
       deviceScaleFactor: 1
     });
-  `
+    return { success: true, width: 1440, height: 810 };
+  })()`
 })
 ```
 

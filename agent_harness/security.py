@@ -16,6 +16,7 @@ from typing import Tuple, List, Set
 
 # Import platform utilities
 from platform_utils import IS_WINDOWS, IS_GIT_BASH, normalize_path
+from process_registry import get_process_registry
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -326,6 +327,18 @@ def validate_pkill_command(command_string: str) -> Tuple[bool, str]:
     if " " in target:
         target = target.split()[0]
 
+    # CRITICAL: Block killing python (agent's process type)
+    if target in ("python", "python3", "pythonw"):
+        registry = get_process_registry()
+        logger.warning(
+            f"BLOCKED pkill attempt on {target} - would kill agent "
+            f"(Agent PID: {registry.agent_pid})"
+        )
+        return False, (
+            f"Cannot kill all {target} processes (would terminate agent). "
+            f"Use 'kill <specific-pid>' to target a specific process."
+        )
+
     if target in ALLOWED_PROCESS_NAMES_UNIX:
         return True, ""
     return False, f"pkill only allowed for dev processes: {ALLOWED_PROCESS_NAMES_UNIX}"
@@ -347,12 +360,26 @@ def validate_kill_command(command_string: str) -> Tuple[bool, str]:
         return False, "Empty kill command"
 
     pids = []
+    registry = get_process_registry()
 
     for token in tokens[1:]:
         if token.startswith("-"):
             continue
         elif token.isdigit():
-            pids.append(int(token))
+            pid = int(token)
+
+            # CRITICAL: Block self-termination
+            if registry.is_agent_process(pid):
+                logger.warning(
+                    f"BLOCKED self-termination attempt: kill {pid} "
+                    f"(Agent PID: {registry.agent_pid})"
+                )
+                return False, (
+                    f"Cannot kill agent's own process (PID {pid}). "
+                    "Self-termination is blocked for safety."
+                )
+
+            pids.append(pid)
 
     # Block killing init/systemd (PID 1)
     if 1 in pids:
@@ -517,6 +544,18 @@ def validate_taskkill_command(command_string: str) -> Tuple[bool, str]:
         if not process_lower.endswith('.exe'):
             process_lower = f"{process_lower}.exe"
 
+        # CRITICAL: Block killing python.exe (agent's process type)
+        if process_lower in ("python.exe", "pythonw.exe"):
+            registry = get_process_registry()
+            logger.warning(
+                f"BLOCKED taskkill attempt on {process_lower} - would kill agent "
+                f"(Agent PID: {registry.agent_pid})"
+            )
+            return False, (
+                f"Cannot kill all {process_lower} processes (would terminate agent). "
+                f"Use 'taskkill /F /PID <specific-pid>' to target a specific process."
+            )
+
         if process_lower in ALLOWED_PROCESS_NAMES_WINDOWS:
             return True, ""
         return False, f"taskkill only allowed for dev processes: {ALLOWED_PROCESS_NAMES_WINDOWS}"
@@ -525,6 +564,19 @@ def validate_taskkill_command(command_string: str) -> Tuple[bool, str]:
     if has_pid and target_pid:
         try:
             pid = int(target_pid)
+
+            # CRITICAL: Block self-termination
+            registry = get_process_registry()
+            if registry.is_agent_process(pid):
+                logger.warning(
+                    f"BLOCKED self-termination attempt: taskkill /PID {pid} "
+                    f"(Agent PID: {registry.agent_pid})"
+                )
+                return False, (
+                    f"Cannot kill agent's own process (PID {pid}). "
+                    "Self-termination is blocked for safety."
+                )
+
             if pid == 1 or pid == 0:
                 return False, "Cannot kill system process (PID 0 or 1)"
             return True, ""  # Allow killing by PID (risky but sometimes needed)
