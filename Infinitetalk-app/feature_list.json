@@ -384,7 +384,7 @@
       "Step 9: Verify video player shows result",
       "Step 10: Verify output appears in History tab"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
