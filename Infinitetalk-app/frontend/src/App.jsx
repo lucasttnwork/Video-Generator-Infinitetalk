@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 
 // Tab components
 import GenerateTab from './components/generate/GenerateTab'
-// import PostProcessTab from './components/postprocess/PostProcessTab'
-// import PipelineTab from './components/pipeline/PipelineTab'
-// import HistoryTab from './components/history/HistoryTab'
+import PostProcessTab from './components/postprocess/PostProcessTab'
+import PipelineTab from './components/pipeline/PipelineTab'
+import HistoryTab from './components/history/HistoryTab'
 
 function App() {
   const [activeTab, setActiveTab] = useState('generate')
@@ -24,32 +24,11 @@ function App() {
       case 'generate':
         return <GenerateTab />
       case 'postprocess':
-        return (
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-            <h2 className="text-xl font-semibold mb-4">Post-Process</h2>
-            <p className="text-text-secondary">
-              This tab will contain the post-process functionality.
-            </p>
-          </div>
-        )
+        return <PostProcessTab />
       case 'pipeline':
-        return (
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-            <h2 className="text-xl font-semibold mb-4">Pipeline</h2>
-            <p className="text-text-secondary">
-              This tab will contain the pipeline functionality.
-            </p>
-          </div>
-        )
+        return <PipelineTab />
       case 'history':
-        return (
-          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
-            <h2 className="text-xl font-semibold mb-4">History</h2>
-            <p className="text-text-secondary">
-              This tab will contain the history functionality.
-            </p>
-          </div>
-        )
+        return <HistoryTab />
       default:
         return null
     }

@@ -504,7 +504,7 @@
       "Step 6: Select a video from the list",
       "Step 7: Verify video preview is displayed"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -516,7 +516,7 @@
       "Step 4: Verify detected resolution is displayed",
       "Step 5: Verify detected duration is displayed"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -530,7 +530,7 @@
       "Step 6: Uncheck Enable interpolation checkbox",
       "Step 7: Verify interpolation options become inactive"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -544,7 +544,7 @@
       "Step 6: Select keep FPS mode",
       "Step 7: Verify target FPS preview shows 24fps"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -558,7 +558,7 @@
       "Step 6: Uncheck Enable upscale checkbox",
       "Step 7: Verify upscale options become inactive"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -571,7 +571,7 @@
       "Step 5: Select 1080p target resolution",
       "Step 6: Verify 1080p is selected"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -584,7 +584,7 @@
       "Step 5: Select 64 tile size",
       "Step 6: Verify 64 is selected"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -673,7 +673,7 @@
       "Step 5: Verify generation parameters section is present",
       "Step 6: Verify final output settings are present"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -686,7 +686,7 @@
       "Step 5: Select 720p option",
       "Step 6: Verify both settings are displayed"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -756,7 +756,7 @@
       "Step 4: Verify thumbnails are displayed for each output",
       "Step 5: Verify output cards show filename, resolution, FPS, duration"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -769,7 +769,7 @@
       "Step 5: Click grid view toggle",
       "Step 6: Verify outputs display in grid format"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -784,7 +784,7 @@
       "Step 7: Clear filter",
       "Step 8: Verify all outputs are shown again"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -797,7 +797,7 @@
       "Step 5: Select '720p' resolution filter",
       "Step 6: Verify only 720p outputs are shown"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -810,7 +810,7 @@
       "Step 5: Clear search",
       "Step 6: Verify all outputs are shown"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -822,7 +822,7 @@
       "Step 4: Click sort by date (oldest first)",
       "Step 5: Verify outputs are sorted with oldest first"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -836,7 +836,7 @@
       "Step 6: Click close button or outside modal",
       "Step 7: Verify modal closes"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -849,7 +849,7 @@
       "Step 5: Verify video is loaded as input",
       "Step 6: Verify video info is displayed"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -866,7 +866,7 @@
       "Step 9: Verify output is deleted",
       "Step 10: Verify output no longer appears in list"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
@@ -877,7 +877,7 @@
       "Step 3: Click 'Open folder' button",
       "Step 4: Verify file explorer opens to output location"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
