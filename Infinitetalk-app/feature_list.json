@@ -400,7 +400,7 @@
       "Step 8: Verify generation completes faster than 40-step",
       "Step 9: Verify output quality is acceptable"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
