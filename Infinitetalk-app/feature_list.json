@@ -348,7 +348,7 @@
       "Step 3: Verify badge displays '480p recommended'",
       "Step 4: Verify tooltip explains 720p is not safe for 3080"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
