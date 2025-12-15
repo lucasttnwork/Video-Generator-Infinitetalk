@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import FileDropzone from '../ui/FileDropzone'
-import { Sparkles, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react'
+import { Sparkles, ChevronDown, ChevronUp, Plus, Trash2, X } from 'lucide-react'
+import { startGeneration, cancelGeneration } from '../../api/client'
+import useSSE from '../../hooks/useSSE'
 
 /**
  * Generate tab component for I2V and V2V video generation.
@@ -39,6 +41,29 @@ export default function GenerateTab() {
 
   // Generation state
   const [isGenerating, setIsGenerating] = useState(false)
+  const [jobId, setJobId] = useState(null)
+  const [outputUrl, setOutputUrl] = useState(null)
+  const [generationError, setGenerationError] = useState(null)
+
+  // SSE connection for progress updates
+  const { data: progressData, status, error: sseError } = useSSE(
+    `/generate/${jobId}/stream`,
+    !!jobId
+  )
+
+  // Handle SSE updates
+  useEffect(() => {
+    if (status === 'completed' && progressData?.output_url) {
+      setIsGenerating(false)
+      // output_url is like "/outputs/filename.mp4", prepend /api
+      setOutputUrl(`/api${progressData.output_url}`)
+      setJobId(null)
+    } else if (status === 'failed' || status === 'cancelled') {
+      setIsGenerating(false)
+      setGenerationError(progressData?.error || sseError || 'Generation failed')
+      setJobId(null)
+    }
+  }, [status, progressData, sseError])
 
   // Handle image/video upload
   const handleImageUploaded = (file) => {
@@ -111,8 +136,139 @@ export default function GenerateTab() {
     return { 'video/*': ['.mp4', '.mov', '.avi', '.webm'] }
   }
 
+  // Handle generate button click
+  const handleGenerate = async () => {
+    setGenerationError(null)
+    setOutputUrl(null)
+    setIsGenerating(true)
+
+    try {
+      // Get uploaded file paths from the server response
+      const sourceFile = imageFile?.file_path || imageFile?.filename
+      const audioFilePaths = audioFiles
+        .filter(a => a.file)
+        .map(a => a.file.file_path || a.file.filename)
+
+      const response = await startGeneration({
+        input_type: inputType,
+        source_file: sourceFile,
+        audio_files: audioFilePaths,
+        prompt: prompt || 'A person talking',
+        mode: params.mode,
+        sample_steps: params.sampleSteps,
+        motion_frame: params.motionFrame,
+        text_guide_scale: params.textGuideScale,
+        audio_guide_scale: params.audioGuideScale,
+        max_frames: params.maxFrames,
+        low_vram: params.lowVram,
+        seed: params.seed ? parseInt(params.seed) : null,
+        lora_enabled: params.loraEnabled,
+        lora_path: params.loraPath || null,
+        lora_scale: params.loraScale,
+        tea_cache: params.teaCache,
+        fp8: params.fp8,
+      })
+
+      if (response.data?.job_id) {
+        setJobId(response.data.job_id)
+      } else {
+        throw new Error('No job ID received')
+      }
+    } catch (err) {
+      setIsGenerating(false)
+      setGenerationError(err.message || 'Failed to start generation')
+    }
+  }
+
+  // Handle cancel button click
+  const handleCancel = async () => {
+    if (jobId) {
+      try {
+        await cancelGeneration(jobId)
+      } catch (err) {
+        console.error('Failed to cancel:', err)
+      }
+    }
+    setIsGenerating(false)
+    setJobId(null)
+  }
+
   return (
     <div className="space-y-6">
+      {/* Generation Error */}
+      {generationError && (
+        <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-start gap-3">
+          <X className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm text-red-400 font-medium">Generation Error</p>
+            <p className="text-sm text-red-400/80 mt-1">{generationError}</p>
+          </div>
+          <button
+            onClick={() => setGenerationError(null)}
+            className="text-red-400 hover:text-red-300"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Output Video Preview */}
+      {outputUrl && (
+        <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-6">
+          <h3 className="text-lg font-medium text-green-400 mb-4">Generation Complete!</h3>
+          <video
+            src={outputUrl}
+            controls
+            className="w-full max-w-2xl mx-auto rounded-lg"
+          />
+          <div className="mt-4 flex gap-2 justify-center">
+            <a
+              href={outputUrl}
+              download
+              className="px-4 py-2 bg-green-500/20 text-green-400 rounded-lg hover:bg-green-500/30 transition-colors"
+            >
+              Download Video
+            </a>
+            <button
+              onClick={() => setOutputUrl(null)}
+              className="px-4 py-2 bg-white/10 text-text-secondary rounded-lg hover:bg-white/20 transition-colors"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Progress Bar */}
+      {isGenerating && (
+        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-medium">Generating Video...</h3>
+            <button
+              onClick={handleCancel}
+              className="px-3 py-1 text-sm text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="w-full bg-white/10 rounded-full h-2 mb-2">
+            <div
+              className="bg-gradient-to-r from-indigo-500 to-violet-500 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progressData?.progress || 0}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-sm text-text-secondary">
+            <span>{progressData?.stage || 'Initializing...'}</span>
+            <span>{progressData?.progress || 0}%</span>
+          </div>
+          {progressData?.eta && (
+            <p className="text-xs text-text-secondary mt-2">
+              Estimated time remaining: {progressData.eta}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Input Type Toggle */}
       <div className="flex gap-2 p-1 bg-white/5 rounded-xl w-fit">
         <button
@@ -566,6 +722,7 @@ export default function GenerateTab() {
 
           {/* Generate Button */}
           <button
+            onClick={handleGenerate}
             disabled={!imageFile || audioFiles.every((a) => !a.file) || isGenerating}
             className={`w-full py-4 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
               !imageFile || audioFiles.every((a) => !a.file)
